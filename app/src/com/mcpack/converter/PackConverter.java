@@ -230,7 +230,8 @@ public final class PackConverter {
         boolean replaceHorse = srcMajor < 4 && dstMajor >= 4;
         // 各纹理的真实变化边界（用官方 jar 对比得出）：
         //   vex 1.16 起变 32x32；villager 1.20.2 起变 512x256；bat 1.21 起变 32x32
-        boolean replaceVex = srcMajor < 9 && dstMajor >= 9;
+        // 1.19.2（格式 9）的 vex 还是 64x64，1.19.4（格式 13）才是 32x32
+        boolean replaceVex = srcMajor < 13 && dstMajor >= 13;
         boolean replaceVillager = srcMajor < 18 && dstMajor >= 18;
         boolean replaceBat = srcMajor < 34 && dstMajor >= 34;
         // 箱子 UV 重排已停用：实测 1.8.9 与 1.13.2 的官方箱子纹理完全相同，不需要重排，
