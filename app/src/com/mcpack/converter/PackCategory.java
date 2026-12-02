@@ -29,7 +29,7 @@ public final class PackCategory {
             "方块 block blocks", "物品 item items", "实体 entity mob 怪物",
             "界面 gui 图标 按钮 背包 物品栏", "准心 十字准星 crosshair",
             "粒子 particle particles 特效", "天空 sky 环境 environment 太阳 月亮",
-            "字体 font", "语言 lang 汉化 翻译", "模型 model", "方块状态 blockstate",
+            "字体 font 彩色字体 文字", "语言 lang 汉化 翻译 语言文件 字体效果", "模型 model", "方块状态 blockstate",
             "音效 sound 声音", "着色器 shader 光影", "optifine 材质扩展", "杂项 misc 其他"
     };
 
