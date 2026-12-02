@@ -83,6 +83,12 @@ EXTRA = {
     "double_plant_fern": "蕨", "double_plant_grass": "高草", "double_plant_paeonia": "牡丹",
     "double_plant_rose": "玫瑰丛", "double_plant_sunflower": "向日葵",
     "double_plant_syringa": "丁香",
+    "empty_slot": "空槽位", "bear": "熊", "fish": "鱼", "illager": "灾厄村民",
+    "decor": "装饰", "slim": "纤细", "wide": "宽", "projectiles": "弹射物",
+    "hanging": "悬挂", "profession": "职业", "profession_level": "职业等级",
+    "type": "类型", "damage": "受伤", "flash": "闪光", "glow": "发光",
+    "infested": "寄巢", "big_smoke": "大烟", "cherry": "樱花", "glitter": "闪光",
+    "goldheart": "金心", "sga": "SGA 字体", "soul": "灵魂", "sweep": "横扫",
     "armorstand": "盔甲架", "armor_stand": "盔甲架",
     "banner_base": "旗帜底", "endercrystal": "末影水晶",
     "guardian_beam": "守卫者光束", "guardian_elder": "远古守卫者",
@@ -98,13 +104,55 @@ EXTRA = {
 for k, v in EXTRA.items():
     names.setdefault(k, v)
 
-# ---- 1.12 官方中文语言文件 ----
+# ---- 旧版官方中文语言文件（1.12 优先于 1.8.9）----
 def snake(x):
     return re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', x).lower()
 
+def parse_lang(path):
+    res = {}
+    if not os.path.exists(path):
+        return res
+    for line in open(path, encoding='utf-8'):
+        line = line.strip()
+        if '=' not in line:
+            continue
+        k, v = line.split('=', 1)
+        v = v.strip()
+        if not v:
+            continue
+        if k.startswith('tile.') and k.endswith('.name'):
+            parts = [snake(x) for x in k[5:-5].split('.')]
+            if len(parts) == 1:
+                res.setdefault(parts[0], v)
+                if parts[0] == 'grass':
+                    for s in ('grass_side', 'grass_top', 'grass_side_overlay', 'grass_side_snowed'):
+                        res.setdefault(s, '草方块')
+                if parts[0].startswith('block_'):
+                    res.setdefault(parts[0][6:] + '_block', v)
+            elif len(parts) == 2:
+                a, b = parts
+                if a == b:
+                    res.setdefault(a, v)
+                else:
+                    res.setdefault(a + '_' + b, v)
+                    if a == 'cloth':
+                        res.setdefault('wool_colored_' + b, v)
+                    if a.startswith('block_'):
+                        res.setdefault(a[6:] + '_' + b, v)
+        elif k.startswith('item.') and k.endswith('.name'):
+            res.setdefault(snake(k[5:-5]), v)
+        elif k.startswith('entity.') and k.endswith('.name'):
+            res.setdefault(snake(k[7:-5]), v)
+    return res
+
 old = {}
+for fname in ('zh_CN_1.8.9.lang', 'zh_CN_1.12.lang'):
+    parsed = parse_lang(os.path.join(DATA, fname))
+    for k, v in parsed.items():
+        old.setdefault(k, v)
+
 p = os.path.join(DATA, 'zh_CN_1.12.lang')
-if os.path.exists(p):
+if False:
     for line in open(p, encoding='utf-8'):
         line = line.strip()
         if '=' not in line:
@@ -234,6 +282,16 @@ out.append('''
         mapped = NameMaps.ITEMS.get(id);
         if (mapped != null) {
             String zh = NAMES.get(mapped);
+            if (zh != null) return zh;
+        }
+        if (id.startsWith("empty_slot_")) return "空槽位";
+        if (id.matches(".*_\\\\d+$")) {
+            String zh = of(id.replaceAll("_\\\\d+$", ""));
+            if (zh != null) return zh;
+        }
+        // 复合后缀（barrel_top_open 之类）逐段剥离
+        if (id.contains("_")) {
+            String zh = of(id.substring(0, id.lastIndexOf('_')));
             if (zh != null) return zh;
         }
         return null;

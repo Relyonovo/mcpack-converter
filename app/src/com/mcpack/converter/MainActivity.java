@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.content.DialogInterface;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -55,6 +56,8 @@ public class MainActivity extends Activity {
     private int srcMajor = -1;
     private int srcMinor = 0;
     private int targetIndex = -1;
+    private int skyTarget = SkyBoxConverter.KEEP;
+    private TextView skyBtn;
     private Uri dirUri;
     private String dirLabel;
 
@@ -79,6 +82,7 @@ public class MainActivity extends Activity {
 
         buildUi();
         restoreState();
+        updateSkyText();
     }
 
     // ---------------------------------------------------------------- UI
@@ -133,6 +137,16 @@ public class MainActivity extends Activity {
         targetValue.setBackground(boxBg(dark ? Color.parseColor("#2C3136") : Color.parseColor("#EEF2F0"), 10));
         targetValue.setPadding(dp(14), dp(12), dp(14), dp(12));
         c2.addView(targetValue);
+        c2.addView(valueLine("天空格式"));
+        skyBtn = new TextView(this);
+        skyBtn.setTextSize(16);
+        skyBtn.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+        skyBtn.setPadding(dp(14), dp(10), dp(14), dp(10));
+        skyBtn.setBackground(boxBg(dark ? Color.parseColor("#2C3136") : Color.parseColor("#EEF2F0"), 10));
+        skyBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { chooseSky(); }
+        });
+        c2.addView(skyBtn);
         root.addView(c2);
 
         // 卡片 3：导出文件夹
@@ -296,6 +310,25 @@ public class MainActivity extends Activity {
         startActivityForResult(i, REQ_DIR);
     }
 
+    private void chooseSky() {
+        new AlertDialog.Builder(this)
+                .setTitle("天空格式")
+                .setItems(SkyBoxConverter.NAMES, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        skyTarget = which;
+                        updateSkyText();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void updateSkyText() {
+        if (skyBtn == null) return;
+        skyBtn.setText(SkyBoxConverter.NAMES[skyTarget]
+                + (skyTarget == SkyBoxConverter.KEEP ? "" : "（六面天空盒）"));
+    }
+
     private void chooseTarget() {
         String[] items = new String[Versions.IDS.length];
         for (int i = 0; i < items.length; i++) {
@@ -452,6 +485,7 @@ public class MainActivity extends Activity {
                     PackConverter.Stats st = PackConverter.convert(
                             tmpIn, tmpOut, srcMajor, srcMinor,
                             Versions.MAJOR[ti], Versions.MINOR[ti],
+                            skyTarget,
                             new PackConverter.Progress() {
                                 public void onProgress(final int pct, final String label) {
                                     ui.post(new Runnable() {

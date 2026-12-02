@@ -20,6 +20,7 @@ public final class NameMaps {
     }
 
     private static void loadBlocks(java.util.Map<String, String> m) {
+        loadBlocksPart0(m);
         loadBlocksPart1(m);
         loadBlocksPart2(m);
         loadBlocksPart3(m);
@@ -343,6 +344,7 @@ public final class NameMaps {
         m.put("yellow_flower", "dandelion");
     }
     private static void loadItems(java.util.Map<String, String> m) {
+        loadItemsPart0(m);
         loadItemsPart1(m);
         loadItemsPart2(m);
     }
@@ -580,6 +582,7 @@ public final class NameMaps {
         m.put("wooden_armorstand", "armor_stand");
     }
     private static void loadBlocksRev(java.util.Map<String, String> m) {
+        loadBlocksRevPart0(m);
         loadBlocksRevPart1(m);
         loadBlocksRevPart2(m);
         loadBlocksRevPart3(m);
@@ -883,6 +886,7 @@ public final class NameMaps {
         m.put("yellow_wool", "wool_colored_yellow");
     }
     private static void loadItemsRev(java.util.Map<String, String> m) {
+        loadItemsRevPart0(m);
         loadItemsRevPart1(m);
         loadItemsRevPart2(m);
     }

@@ -41,6 +41,8 @@ public final class PackConverter {
         public int renamedFiles;
         public int jsonFixed;
         public int skyLayers;
+        public int guiSprites;
+        public int entityUV;
         public int skipped;
         public String metaInfo = "";
 
@@ -51,6 +53,8 @@ public final class PackConverter {
             if (renamedFiles > 0) sb.append("  ·  文件改名 ").append(renamedFiles);
             if (jsonFixed > 0) sb.append("  ·  JSON 引用修正 ").append(jsonFixed);
             if (skyLayers > 0) sb.append("  ·  天空层 ").append(skyLayers);
+            if (guiSprites > 0) sb.append("  ·  GUI 精灵 ").append(guiSprites);
+            if (entityUV > 0) sb.append("  ·  实体 UV ").append(entityUV);
             if (skipped > 0) sb.append("  ·  跳过 ").append(skipped);
             return sb.append('\n').append(metaInfo).toString();
         }
@@ -129,6 +133,14 @@ public final class PackConverter {
                                 int srcMajor, int srcMinor,
                                 int dstMajor, int dstMinor,
                                 Progress progress) throws Exception {
+        return convert(in, out, srcMajor, srcMinor, dstMajor, dstMinor,
+                SkyBoxConverter.KEEP, progress);
+    }
+
+    public static Stats convert(File in, File out,
+                                int srcMajor, int srcMinor,
+                                int dstMajor, int dstMinor,
+                                int skyTarget, Progress progress) throws Exception {
         Stats st = new Stats();
         boolean modernize = srcMajor < 4 && dstMajor >= 4;
         boolean legacy = srcMajor >= 4 && dstMajor < 4;
@@ -148,7 +160,7 @@ public final class PackConverter {
         }
 
         boolean sawMeta = false;
-        // 有些包解压后套了一层目录，去掉它
+        // 先算外层目录前缀（有些包解压后多套一层）
         String prefix = "";
         for (ZipEntry ze : entries) {
             String n = ze.getName();
@@ -161,6 +173,50 @@ public final class PackConverter {
             }
         }
 
+        // 预计算改名冲突：多个源文件映射到同一个目标名时，优先保留本来就叫这个名字的
+        java.util.Map<String, String> renameWinner = new java.util.HashMap<String, String>();
+        {
+            Stats tmp = new Stats();
+            for (ZipEntry ze : entries) {
+                String n = ze.getName();
+                if (!prefix.isEmpty() && n.startsWith(prefix)) n = n.substring(prefix.length());
+                if (n.startsWith("__MACOSX/")) continue;
+                String lower = n.toLowerCase();
+                if (lower.endsWith("thumbs.db") || lower.endsWith("desktop.ini")) continue;
+                if (n.endsWith("pack.mcmeta")) continue;
+                String mapped = mapPath(n, (dstMajor >= 4 && srcMajor < 4), (dstMajor < 4 && srcMajor >= 4), tmp);
+                String cur = renameWinner.get(mapped);
+                if (cur == null || (!cur.equals(mapped) && n.equals(mapped))) {
+                    renameWinner.put(mapped, n);
+                }
+            }
+        }
+
+        // 天空格式转换：先看包里有什么（名字已剥前缀）
+        java.util.List<String> allNames = new java.util.ArrayList<String>();
+        for (ZipEntry ze : entries) {
+            String n = ze.getName();
+            if (!prefix.isEmpty() && n.startsWith(prefix)) n = n.substring(prefix.length());
+            allNames.add(n);
+        }
+        SkyBoxConverter.Box skySource = null;
+        boolean skyConvert = false;
+        if (skyTarget != SkyBoxConverter.KEEP) {
+            skySource = SkyBoxConverter.detectOptiFine(allNames);
+            if (skySource != null) {
+                boolean alreadyTarget = skyTarget == SkyBoxConverter.OPTIFINE;
+                if (skyTarget == SkyBoxConverter.FSB) {
+                    for (String n : allNames) {
+                        if (n.startsWith("assets/minecraft/fabricskyboxes/sky/") && n.endsWith(".json")) {
+                            alreadyTarget = true;
+                            break;
+                        }
+                    }
+                }
+                skyConvert = !alreadyTarget;
+            }
+        }
+
         ZipOutputStream zos = new ZipOutputStream(
                 new BufferedOutputStream(new FileOutputStream(out), 1 << 16));
         zos.setLevel(Deflater.BEST_COMPRESSION);
@@ -168,6 +224,20 @@ public final class PackConverter {
         long done = 0;
         int lastPct = -1;
         boolean skyModern = dstMajor >= 69;
+        boolean splitGui = dstMajor >= 18 && srcMajor < 18;
+        boolean mergeGui = srcMajor >= 18 && dstMajor < 18;
+        // 旧版马纹理（128x128）在 1.13+ 不兼容，直接换原版 64x64
+        boolean replaceHorse = srcMajor < 4 && dstMajor >= 4;
+        // 各纹理的真实变化边界（用官方 jar 对比得出）：
+        //   vex 1.16 起变 32x32；villager 1.20.2 起变 512x256；bat 1.21 起变 32x32
+        boolean replaceVex = srcMajor < 9 && dstMajor >= 9;
+        boolean replaceVillager = srcMajor < 18 && dstMajor >= 18;
+        boolean replaceBat = srcMajor < 34 && dstMajor >= 34;
+        // 箱子 UV 重排已停用：实测 1.8.9 与 1.13.2 的官方箱子纹理完全相同，不需要重排，
+        // 套用映射表反而会把正确纹理搞乱。保留代码，等有确切的旧版数据再启用。
+        boolean remapEntity = false;
+        java.util.Map<String, byte[]> guiTiles = mergeGui
+                ? new java.util.HashMap<String, byte[]>() : null;
         byte[][] moonTiles = new byte[8][];
         String[] moonPaths = new String[8];
         String moonBase = null;
@@ -211,9 +281,106 @@ public final class PackConverter {
                         continue;
                     }
                 }
+                if (splitGui && name.startsWith("assets/minecraft/textures/")) {
+                    String rel = name.substring("assets/minecraft/textures/".length());
+                    if (GuiSpriteConverter.hasAtlas(rel)) {
+                        byte[] atlas = readAll(zf.getInputStream(ze), buf);
+                        java.util.Map<String, byte[]> tiles = GuiSpriteConverter.split(rel, atlas);
+                        if (tiles != null) {
+                            for (java.util.Map.Entry<String, byte[]> te : tiles.entrySet()) {
+                                zos.putNextEntry(new ZipEntry("assets/minecraft/" + te.getKey()));
+                                zos.write(te.getValue());
+                                zos.closeEntry();
+                            }
+                            st.guiSprites += tiles.size();
+                        }
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(atlas);
+                        zos.closeEntry();
+                        st.total++;
+                        continue;
+                    }
+                }
+                boolean needNative = (replaceVex && name.endsWith("entity/illager/vex.png"))
+                        || (replaceVillager && name.endsWith("gui/container/villager.png"))
+                        || (replaceBat && name.endsWith("entity/bat.png"));
+                if (needNative) {
+                    byte[] nativeTex = MiscTextures.find(name);
+                    if (nativeTex != null) {
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(nativeTex);
+                        zos.closeEntry();
+                        st.entityUV++;
+                        st.total++;
+                        continue;
+                    }
+                }
+                if (replaceHorse && name.startsWith("assets/minecraft/textures/entity/horse/")
+                        && name.endsWith(".png")) {
+                    String fname = name.substring(name.lastIndexOf('/') + 1);
+                    byte[] nativePng = HorseTextures.find(fname);
+                    if (nativePng != null) {
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(nativePng);
+                        zos.closeEntry();
+                        st.entityUV++;
+                    } else {
+                        byte[] orig = readAll(zf.getInputStream(ze), buf);
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(orig);
+                        zos.closeEntry();
+                    }
+                    st.total++;
+                    continue;
+                }
+                if (remapEntity && EntityUVConverter.isChestTexture(name)) {
+                    byte[] chest = readAll(zf.getInputStream(ze), buf);
+                    byte[] single = EntityUVConverter.remapChest(chest, "single");
+                    byte[] left = EntityUVConverter.remapChest(chest, "left");
+                    byte[] right = EntityUVConverter.remapChest(chest, "right");
+                    if (single != null && left != null && right != null) {
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(single);
+                        zos.closeEntry();
+                        String basePath = name.substring(0, name.length() - 4);
+                        zos.putNextEntry(new ZipEntry(basePath + "_left.png"));
+                        zos.write(left);
+                        zos.closeEntry();
+                        zos.putNextEntry(new ZipEntry(basePath + "_right.png"));
+                        zos.write(right);
+                        zos.closeEntry();
+                        st.entityUV++;
+                    } else {
+                        zos.putNextEntry(new ZipEntry(name));
+                        zos.write(chest);
+                        zos.closeEntry();
+                    }
+                    st.total++;
+                    continue;
+                }
+                if (mergeGui && (name.startsWith("assets/minecraft/gui/sprites/")
+                        || name.startsWith("assets/minecraft/textures/gui/sprites/"))) {
+                    String rel;
+                    if (name.startsWith("assets/minecraft/gui/sprites/")) {
+                        rel = name.substring("assets/minecraft/".length());
+                    } else {
+                        rel = "gui/sprites/" + name.substring(
+                                "assets/minecraft/textures/gui/sprites/".length());
+                    }
+                    guiTiles.put(rel, readAll(zf.getInputStream(ze), buf));
+                    st.total++;
+                    continue;
+                }
                 boolean isMeta = "pack.mcmeta".equals(name);
                 String newName = mapPath(name, modernize, legacy, st);
                 newName = SkyConverter.mapPath(newName, skyModern);
+                // 改名冲突：非赢家跳过，避免 ZIP 重复条目
+                String win = renameWinner.get(newName);
+                if (win != null && !win.equals(name))
+                    {
+                    st.skipped++;
+                    continue;
+                }
                 boolean isJson = newName.endsWith(".json");
                 boolean isProps = newName.endsWith(".properties");
                 boolean needRewrite = isMeta || (isJson && (modernize || legacy))
@@ -263,6 +430,126 @@ public final class PackConverter {
                     progress.onProgress(pct, "正在处理 " + newName);
                 }
             }
+        // 天空格式转换输出
+        if (skyConvert && skySource != null) {
+            byte[][] faceData = new byte[6][];
+            for (int i = 0; i < 6; i++) {
+                ZipEntry fe = zf.getEntry(prefix + skySource.faces[i]);
+                if (fe != null) faceData[i] = readAll(zf.getInputStream(fe), buf);
+            }
+            if (skyTarget == SkyBoxConverter.FSB) {
+                zos.putNextEntry(new ZipEntry("assets/minecraft/fabricskyboxes/sky/skybox.json"));
+                zos.write(SkyBoxConverter.buildFabricJson(skySource).getBytes("UTF-8"));
+                zos.closeEntry();
+                st.skyLayers++;
+            } else if (skyTarget == SkyBoxConverter.NUIT) {
+                byte[] atlas = SkyBoxConverter.buildAtlas(faceData);
+                if (atlas != null) {
+                    zos.putNextEntry(new ZipEntry("assets/nuit/sky/skybox.png"));
+                    zos.write(atlas);
+                    zos.closeEntry();
+                    zos.putNextEntry(new ZipEntry("assets/nuit/sky/skybox.json"));
+                    zos.write(SkyBoxConverter.buildNuitJson(skySource, "nuit:sky/skybox.png").getBytes("UTF-8"));
+                    zos.closeEntry();
+                    st.skyLayers++;
+                }
+            }
+        }
+
+        // 反向：FSB / Nuit -> OptiFine
+        if (!skyConvert && skyTarget == SkyBoxConverter.OPTIFINE) {
+            String fsbJson = null;
+            String nuitJson = null;
+            for (String n : allNames) {
+                if (n.startsWith("assets/minecraft/fabricskyboxes/sky/") && n.endsWith(".json")) fsbJson = n;
+                if (n.startsWith("assets/nuit/sky/") && n.endsWith(".json")) nuitJson = n;
+            }
+            if (fsbJson != null) {
+                ZipEntry je = zf.getEntry(prefix + fsbJson);
+                String text = new String(readAll(zf.getInputStream(je), buf), "UTF-8");
+                SkyBoxConverter.Box b = SkyBoxConverter.parseFabric(text);
+                if (b != null) {
+                    for (int i = 0; i < 6; i++) {
+                        ZipEntry fe = zf.getEntry(prefix + b.faces[i]);
+                        if (fe == null) continue;
+                        byte[] data = readAll(zf.getInputStream(fe), buf);
+                        zos.putNextEntry(new ZipEntry("assets/minecraft/optifine/sky/world0/skybox/"
+                                + SkyBoxConverter.FACES[i] + ".png"));
+                        zos.write(data);
+                        zos.closeEntry();
+                    }
+                    st.skyLayers++;
+                }
+            } else if (nuitJson != null) {
+                ZipEntry je = zf.getEntry(prefix + nuitJson);
+                String text = new String(readAll(zf.getInputStream(je), buf), "UTF-8");
+                String atlasPath = SkyBoxConverter.parseNuitAtlas(text);
+                if (atlasPath != null) {
+                    ZipEntry ae = zf.getEntry(prefix + atlasPath);
+                    if (ae != null) {
+                        byte[] atlas = readAll(zf.getInputStream(ae), buf);
+                        byte[][] faces = SkyBoxConverter.splitAtlas(atlas);
+                        if (faces != null) {
+                            for (int i = 0; i < 6; i++) {
+                                zos.putNextEntry(new ZipEntry("assets/minecraft/optifine/sky/world0/skybox/"
+                                        + SkyBoxConverter.FACES[i] + ".png"));
+                                zos.write(faces[i]);
+                                zos.closeEntry();
+                            }
+                            st.skyLayers++;
+                        }
+                    }
+                }
+            }
+        }
+
+        // GUI 精灵反向合并：sprites -> 1.20.1 图集（原版底图打底）
+        if (mergeGui && guiTiles != null && !guiTiles.isEmpty()) {
+            java.util.Set<String> existing = new java.util.HashSet<String>();
+            for (String n : allNames) {
+                if (n.startsWith("assets/minecraft/textures/gui/")) {
+                    existing.add(n.substring("assets/minecraft/textures/".length()));
+                }
+            }
+            String[] atlases = {"gui/icons.png", "gui/widgets.png", "gui/container/inventory.png"};
+            for (String src : atlases) {
+                if (existing.contains(src)) {
+                    // 包里已有完整图集：优先用它，但精灵也要原样保留（不能丢）
+                    for (String[] e : GuiSprites.DATA) {
+                        if (!e[0].equals(src)) continue;
+                        byte[] data = guiTiles.get(e[1]);
+                        if (data == null) continue;
+                        zos.putNextEntry(new ZipEntry("assets/minecraft/" + e[1]));
+                        zos.write(data);
+                        zos.closeEntry();
+                    }
+                    continue;
+                }
+                boolean any = false;
+                for (String[] e : GuiSprites.DATA) {
+                    if (e[0].equals(src) && guiTiles.containsKey(e[1])) { any = true; break; }
+                }
+                if (!any) continue;
+                byte[] atlas = GuiSpriteConverter.merge(src, guiTiles);
+                if (atlas != null) {
+                    zos.putNextEntry(new ZipEntry("assets/minecraft/textures/" + src));
+                    zos.write(atlas);
+                    zos.closeEntry();
+                    st.guiSprites++;
+                } else {
+                    // 合并失败（比如没有图形环境）就原样写回精灵，别把资源弄丢
+                    for (String[] e : GuiSprites.DATA) {
+                        if (!e[0].equals(src)) continue;
+                        byte[] data = guiTiles.get(e[1]);
+                        if (data == null) continue;
+                        zos.putNextEntry(new ZipEntry("assets/minecraft/" + e[1]));
+                        zos.write(data);
+                        zos.closeEntry();
+                    }
+                }
+            }
+        }
+
         // 天空：把 8 张月相拼回 moon_phases.png
         if (!skyModern && moonBase != null) {
             boolean all = true;
