@@ -157,8 +157,20 @@ public final class PackTree {
             }
             case PackCategory.FONT:
                 return s;
-            case PackCategory.LANG:
+            case PackCategory.LANG: {
+                String low = s.toLowerCase();
+                if (low.equals("zh_cn")) return "简体中文";
+                if (low.equals("zh_tw")) return "繁体中文";
+                if (low.equals("en_us")) return "英文(US)";
+                if (low.equals("en_gb")) return "英文(UK)";
+                if (low.equals("ja_jp")) return "日文";
+                if (low.equals("ko_kr")) return "韩文";
+                if (low.equals("ru_ru")) return "俄文";
+                if (low.equals("de_de")) return "德文";
+                if (low.equals("fr_fr")) return "法文";
+                if (low.equals("es_es")) return "西班牙文";
                 return s;
+            }
             case PackCategory.SOUND:
                 return s;
             case PackCategory.SHADER:
