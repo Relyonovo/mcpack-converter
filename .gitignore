@@ -22,3 +22,7 @@ icon-192.png
 # 系统垃圾
 .DS_Store
 Thumbs.db
+
+# 大体积原始数据（构建时自行下载）
+data/client-*.jar
+data/*.json.bak
