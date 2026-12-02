@@ -67,11 +67,14 @@ bash build.sh
 
 ### 3. 重新生成数据文件（可选）
 
-`app/src/com/mcpack/converter/` 下的 `Versions.java`、`NameMaps.java`、`NameZh.java`、`Pinyin.java` 都是由 `tools/gen_data.py` 从 `data/` 生成：
+`app/src/com/mcpack/converter/` 下的数据类由脚本从 `data/` 生成：
 
 ```bash
-python3 tools/gen_data.py
+python3 tools/gen_data.py     # Versions.java + NameMaps.java
+python3 tools/gen_namezh.py   # NameZh.java（含 1.12 旧表与规则回退）
 ```
+
+`Pinyin.java` 由拼音数据单独生成（见 `tools/`）。
 
 ### 4. 重新生成图标（可选）
 
@@ -98,7 +101,7 @@ setup_toolchain.sh            下载构建工具链
 ## 数据来源
 
 - 版本格式表、1.8.9 → 1.20.1 旧名映射：[Fast-Pack](https://github.com/LongCold-ColdEternity-Team/Fast-Pack)（GPL v3）
-- 中文译名：[Minecraft 官方资源](https://www.minecraft.net/)（语言文件），经 [misode/mcmeta](https://github.com/misode/mcmeta) 分发
+- 中文译名：[Minecraft 官方资源](https://www.minecraft.net/)（语言文件），经 [misode/mcmeta](https://github.com/misode/mcmeta) 分发；旧版名称来自 1.12 官方 `zh_CN.lang`
 - 拼音数据：[mozillazg/pinyin-data](https://github.com/mozillazg/pinyin-data)
 
 ## 已知限制
