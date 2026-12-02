@@ -3,14 +3,13 @@ package com.mcpack.converter;
 import java.util.HashMap;
 import java.util.Map;
 
-/** 资源英文 ID -> 中文名（官方 zh_cn.json + 补充）。 */
+/** 资源英文 ID -> 中文名（官方 zh_cn.json + 1.12 旧表 + 补充）。 */
 public final class NameZh {
     private NameZh() { }
 
     public static final Map<String, String> NAMES = new HashMap<String, String>();
 
     static {
-        loadExtra();
         load0();
         load1();
         load2();
@@ -37,6 +36,11 @@ public final class NameZh {
         load23();
         load24();
         load25();
+        load26();
+        load27();
+        load28();
+        load29();
+        load30();
     }
 
     private static void load0() {
@@ -82,7 +86,11 @@ public final class NameZh {
         NAMES.put("angry", "愤怒");
         NAMES.put("angry_villager", "村民愤怒");
         NAMES.put("anvil", "铁砧");
+        NAMES.put("anvil_intact", "铁砧");
+        NAMES.put("anvil_slightly_damaged", "轻微损坏的铁砧");
+        NAMES.put("anvil_very_damaged", "严重损坏的铁砧");
         NAMES.put("apple", "苹果");
+        NAMES.put("apple_gold", "金苹果");
         NAMES.put("archer_pottery_shard", "弓箭纹样陶片");
         NAMES.put("archer_pottery_sherd", "弓箭纹样陶片");
         NAMES.put("area_effect_cloud", "区域效果云");
@@ -145,6 +153,8 @@ public final class NameZh {
         NAMES.put("banner.base.red", "红底");
         NAMES.put("banner.base.white", "白底");
         NAMES.put("banner.base.yellow", "黄底");
+        NAMES.put("banner.black", "黑色旗帜");
+        NAMES.put("banner.blue", "蓝色旗帜");
         NAMES.put("banner.border.black", "黑色方框边");
         NAMES.put("banner.border.blue", "蓝色方框边");
         NAMES.put("banner.border.brown", "棕色方框边");
@@ -154,15 +164,15 @@ public final class NameZh {
         NAMES.put("banner.border.light_blue", "淡蓝色方框边");
         NAMES.put("banner.border.light_gray", "淡灰色方框边");
         NAMES.put("banner.border.lime", "黄绿色方框边");
+    }
+
+    private static void load1() {
         NAMES.put("banner.border.magenta", "品红色方框边");
         NAMES.put("banner.border.orange", "橙色方框边");
         NAMES.put("banner.border.pink", "粉红色方框边");
         NAMES.put("banner.border.purple", "紫色方框边");
         NAMES.put("banner.border.red", "红色方框边");
         NAMES.put("banner.border.white", "白色方框边");
-    }
-
-    private static void load1() {
         NAMES.put("banner.border.yellow", "黄色方框边");
         NAMES.put("banner.bricks.black", "黑色砖纹");
         NAMES.put("banner.bricks.blue", "蓝色砖纹");
@@ -180,6 +190,7 @@ public final class NameZh {
         NAMES.put("banner.bricks.red", "红色砖纹");
         NAMES.put("banner.bricks.white", "白色砖纹");
         NAMES.put("banner.bricks.yellow", "黄色砖纹");
+        NAMES.put("banner.brown", "棕色旗帜");
         NAMES.put("banner.circle.black", "黑色圆形");
         NAMES.put("banner.circle.blue", "蓝色圆形");
         NAMES.put("banner.circle.brown", "棕色圆形");
@@ -244,6 +255,7 @@ public final class NameZh {
         NAMES.put("banner.curly_border.red", "红色波纹边");
         NAMES.put("banner.curly_border.white", "白色波纹边");
         NAMES.put("banner.curly_border.yellow", "黄色波纹边");
+        NAMES.put("banner.cyan", "青色旗帜");
         NAMES.put("banner.diagonal_left.black", "黑色右上三角");
         NAMES.put("banner.diagonal_left.blue", "蓝色右上三角");
         NAMES.put("banner.diagonal_left.brown", "棕色右上三角");
@@ -275,6 +287,9 @@ public final class NameZh {
         NAMES.put("banner.diagonal_right.purple", "紫色左上三角");
         NAMES.put("banner.diagonal_right.red", "红色左上三角");
         NAMES.put("banner.diagonal_right.white", "白色左上三角");
+    }
+
+    private static void load2() {
         NAMES.put("banner.diagonal_right.yellow", "黄色左上三角");
         NAMES.put("banner.diagonal_up_left.black", "黑色右下三角");
         NAMES.put("banner.diagonal_up_left.blue", "蓝色右下三角");
@@ -283,9 +298,6 @@ public final class NameZh {
         NAMES.put("banner.diagonal_up_left.gray", "灰色右下三角");
         NAMES.put("banner.diagonal_up_left.green", "绿色右下三角");
         NAMES.put("banner.diagonal_up_left.light_blue", "淡蓝色右下三角");
-    }
-
-    private static void load2() {
         NAMES.put("banner.diagonal_up_left.light_gray", "淡灰色右下三角");
         NAMES.put("banner.diagonal_up_left.lime", "黄绿色右下三角");
         NAMES.put("banner.diagonal_up_left.magenta", "品红色右下三角");
@@ -391,11 +403,16 @@ public final class NameZh {
         NAMES.put("banner.gradient_up.red", "红色自下渐淡");
         NAMES.put("banner.gradient_up.white", "白色自下渐淡");
         NAMES.put("banner.gradient_up.yellow", "黄色自下渐淡");
+        NAMES.put("banner.gray", "灰色旗帜");
+        NAMES.put("banner.green", "绿色旗帜");
         NAMES.put("banner.guster.black", "黑色旋风");
         NAMES.put("banner.guster.blue", "蓝色旋风");
         NAMES.put("banner.guster.brown", "棕色旋风");
         NAMES.put("banner.guster.cyan", "青色旋风");
         NAMES.put("banner.guster.gray", "灰色旋风");
+    }
+
+    private static void load3() {
         NAMES.put("banner.guster.green", "绿色旋风");
         NAMES.put("banner.guster.light_blue", "淡蓝色旋风");
         NAMES.put("banner.guster.light_gray", "淡灰色旋风");
@@ -406,9 +423,6 @@ public final class NameZh {
         NAMES.put("banner.guster.purple", "紫色旋风");
         NAMES.put("banner.guster.red", "红色旋风");
         NAMES.put("banner.guster.white", "白色旋风");
-    }
-
-    private static void load3() {
         NAMES.put("banner.guster.yellow", "黄色旋风");
         NAMES.put("banner.half_horizontal.black", "黑色上半方形");
         NAMES.put("banner.half_horizontal.blue", "蓝色上半方形");
@@ -474,6 +488,9 @@ public final class NameZh {
         NAMES.put("banner.half_vertical_right.red", "红色左半方形");
         NAMES.put("banner.half_vertical_right.white", "白色左半方形");
         NAMES.put("banner.half_vertical_right.yellow", "黄色左半方形");
+        NAMES.put("banner.light_blue", "淡蓝色旗帜");
+        NAMES.put("banner.lime", "黄绿色旗帜");
+        NAMES.put("banner.magenta", "品红色旗帜");
         NAMES.put("banner.mojang.black", "黑色Mojang徽标");
         NAMES.put("banner.mojang.blue", "蓝色Mojang徽标");
         NAMES.put("banner.mojang.brown", "棕色Mojang徽标");
@@ -490,6 +507,7 @@ public final class NameZh {
         NAMES.put("banner.mojang.red", "红色Mojang徽标");
         NAMES.put("banner.mojang.white", "白色Mojang徽标");
         NAMES.put("banner.mojang.yellow", "黄色Mojang徽标");
+        NAMES.put("banner.orange", "橙色旗帜");
         NAMES.put("banner.piglin.black", "黑色猪鼻");
         NAMES.put("banner.piglin.blue", "蓝色猪鼻");
         NAMES.put("banner.piglin.brown", "棕色猪鼻");
@@ -506,12 +524,18 @@ public final class NameZh {
         NAMES.put("banner.piglin.red", "红色猪鼻");
         NAMES.put("banner.piglin.white", "白色猪鼻");
         NAMES.put("banner.piglin.yellow", "黄色猪鼻");
+        NAMES.put("banner.pink", "粉红色旗帜");
+        NAMES.put("banner.purple", "紫色旗帜");
+        NAMES.put("banner.red", "红色旗帜");
         NAMES.put("banner.rhombus.black", "黑色菱形");
         NAMES.put("banner.rhombus.blue", "蓝色菱形");
         NAMES.put("banner.rhombus.brown", "棕色菱形");
         NAMES.put("banner.rhombus.cyan", "青色菱形");
         NAMES.put("banner.rhombus.gray", "灰色菱形");
         NAMES.put("banner.rhombus.green", "绿色菱形");
+    }
+
+    private static void load4() {
         NAMES.put("banner.rhombus.light_blue", "淡蓝色菱形");
         NAMES.put("banner.rhombus.light_gray", "淡灰色菱形");
         NAMES.put("banner.rhombus.lime", "黄绿色菱形");
@@ -522,6 +546,7 @@ public final class NameZh {
         NAMES.put("banner.rhombus.red", "红色菱形");
         NAMES.put("banner.rhombus.white", "白色菱形");
         NAMES.put("banner.rhombus.yellow", "黄色菱形");
+        NAMES.put("banner.silver", "淡灰色旗帜");
         NAMES.put("banner.skull.black", "黑色头颅盾徽");
         NAMES.put("banner.skull.blue", "蓝色头颅盾徽");
         NAMES.put("banner.skull.brown", "棕色头颅盾徽");
@@ -529,9 +554,6 @@ public final class NameZh {
         NAMES.put("banner.skull.gray", "灰色头颅盾徽");
         NAMES.put("banner.skull.green", "绿色头颅盾徽");
         NAMES.put("banner.skull.light_blue", "淡蓝色头颅盾徽");
-    }
-
-    private static void load4() {
         NAMES.put("banner.skull.light_gray", "淡灰色头颅盾徽");
         NAMES.put("banner.skull.lime", "黄绿色头颅盾徽");
         NAMES.put("banner.skull.magenta", "品红色头颅盾徽");
@@ -634,6 +656,9 @@ public final class NameZh {
         NAMES.put("banner.straight_cross.orange", "橙正十字");
         NAMES.put("banner.straight_cross.pink", "粉红正十字");
         NAMES.put("banner.straight_cross.purple", "紫正十字");
+    }
+
+    private static void load5() {
         NAMES.put("banner.straight_cross.red", "红正十字");
         NAMES.put("banner.straight_cross.white", "白正十字");
         NAMES.put("banner.straight_cross.yellow", "黄正十字");
@@ -652,9 +677,6 @@ public final class NameZh {
         NAMES.put("banner.stripe_bottom.purple", "底紫横条");
         NAMES.put("banner.stripe_bottom.red", "底红横条");
         NAMES.put("banner.stripe_bottom.white", "底白横条");
-    }
-
-    private static void load5() {
         NAMES.put("banner.stripe_bottom.yellow", "底黄横条");
         NAMES.put("banner.stripe_center.black", "中黑竖条");
         NAMES.put("banner.stripe_center.blue", "中蓝竖条");
@@ -757,6 +779,9 @@ public final class NameZh {
         NAMES.put("banner.stripe_top.brown", "顶棕横条");
         NAMES.put("banner.stripe_top.cyan", "顶青横条");
         NAMES.put("banner.stripe_top.gray", "顶灰横条");
+    }
+
+    private static void load6() {
         NAMES.put("banner.stripe_top.green", "顶绿横条");
         NAMES.put("banner.stripe_top.light_blue", "顶淡蓝横条");
         NAMES.put("banner.stripe_top.light_gray", "顶淡灰横条");
@@ -775,9 +800,6 @@ public final class NameZh {
         NAMES.put("banner.triangle_bottom.gray", "底灰三角");
         NAMES.put("banner.triangle_bottom.green", "底绿三角");
         NAMES.put("banner.triangle_bottom.light_blue", "底淡蓝三角");
-    }
-
-    private static void load6() {
         NAMES.put("banner.triangle_bottom.light_gray", "底淡灰三角");
         NAMES.put("banner.triangle_bottom.lime", "底黄绿三角");
         NAMES.put("banner.triangle_bottom.magenta", "底品红三角");
@@ -835,6 +857,8 @@ public final class NameZh {
         NAMES.put("banner.triangles_top.red", "红色顶波纹");
         NAMES.put("banner.triangles_top.white", "白色顶波纹");
         NAMES.put("banner.triangles_top.yellow", "黄色顶波纹");
+        NAMES.put("banner.white", "白色旗帜");
+        NAMES.put("banner.yellow", "黄色旗帜");
         NAMES.put("barrel", "木桶");
         NAMES.put("barrier", "屏障");
         NAMES.put("basalt", "玄武岩");
@@ -845,11 +869,27 @@ public final class NameZh {
         NAMES.put("beacon.secondary", "辅助效果");
         NAMES.put("beacon_beam", "信标光束");
         NAMES.put("bed", "床");
+        NAMES.put("bed.black", "黑色床");
+        NAMES.put("bed.blue", "蓝色床");
+        NAMES.put("bed.brown", "棕色床");
+        NAMES.put("bed.cyan", "青色床");
+        NAMES.put("bed.gray", "灰色床");
+        NAMES.put("bed.green", "绿色床");
+        NAMES.put("bed.light_blue", "淡蓝色床");
+        NAMES.put("bed.lime", "黄绿色床");
+        NAMES.put("bed.magenta", "品红色床");
         NAMES.put("bed.no_sleep", "你只能在夜间或雷暴中入眠");
         NAMES.put("bed.not_safe", "你现在不能休息，周围有怪物在游荡");
         NAMES.put("bed.obstructed", "这张床已被阻挡");
         NAMES.put("bed.occupied", "这张床已被占用");
+        NAMES.put("bed.orange", "橙色床");
+        NAMES.put("bed.pink", "粉红色床");
+        NAMES.put("bed.purple", "紫色床");
+        NAMES.put("bed.red", "红色床");
+        NAMES.put("bed.silver", "淡灰色床");
         NAMES.put("bed.too_far_away", "你现在不能休息，床太远了");
+        NAMES.put("bed.white", "白色床");
+        NAMES.put("bed.yellow", "黄色床");
         NAMES.put("bed_feet", "床");
         NAMES.put("bed_head", "床");
         NAMES.put("bedrock", "基岩");
@@ -857,9 +897,14 @@ public final class NameZh {
         NAMES.put("bee_nest", "蜂巢");
         NAMES.put("bee_spawn_egg", "蜜蜂刷怪蛋");
         NAMES.put("beef", "生牛肉");
+        NAMES.put("beef_cooked", "牛排");
+        NAMES.put("beef_raw", "生牛肉");
         NAMES.put("beehive", "蜂箱");
         NAMES.put("beetroot", "甜菜根");
         NAMES.put("beetroot_seeds", "甜菜种子");
+    }
+
+    private static void load7() {
         NAMES.put("beetroot_soup", "甜菜汤");
         NAMES.put("beetroots", "甜菜根");
         NAMES.put("bell", "钟");
@@ -898,9 +943,6 @@ public final class NameZh {
         NAMES.put("black_cushion", "黑色坐垫");
         NAMES.put("black_dye", "黑色染料");
         NAMES.put("black_glazed_terracotta", "黑色带釉陶瓦");
-    }
-
-    private static void load7() {
         NAMES.put("black_harness", "黑色挽具");
         NAMES.put("black_shulker_box", "黑色潜影盒");
         NAMES.put("black_stained_glass", "黑色染色玻璃");
@@ -920,8 +962,15 @@ public final class NameZh {
         NAMES.put("blaze_powder", "烈焰粉");
         NAMES.put("blaze_rod", "烈焰棒");
         NAMES.put("blaze_spawn_egg", "烈焰人刷怪蛋");
+        NAMES.put("block_coal", "煤炭块");
+        NAMES.put("block_diamond", "钻石块");
         NAMES.put("block_display", "方块展示实体");
+        NAMES.put("block_emerald", "绿宝石块");
+        NAMES.put("block_gold", "金块");
+        NAMES.put("block_iron", "铁块");
+        NAMES.put("block_lapis", "青金石块");
         NAMES.put("block_marker", "方块标记");
+        NAMES.put("block_redstone", "红石块");
         NAMES.put("blue_banner", "蓝色旗帜");
         NAMES.put("blue_bed", "蓝色床");
         NAMES.put("blue_bundle", "蓝色收纳袋");
@@ -947,6 +996,12 @@ public final class NameZh {
         NAMES.put("blue_wool_slab", "蓝色羊毛台阶");
         NAMES.put("blue_wool_stairs", "蓝色羊毛楼梯");
         NAMES.put("boat", "船");
+        NAMES.put("boat.acacia", "金合欢木船");
+        NAMES.put("boat.birch", "白桦木船");
+        NAMES.put("boat.dark_oak", "深色橡木船");
+        NAMES.put("boat.jungle", "丛林木船");
+        NAMES.put("boat.oak", "橡木船");
+        NAMES.put("boat.spruce", "云杉木船");
         NAMES.put("bogged", "沼骸");
         NAMES.put("bogged_spawn_egg", "沼骸刷怪蛋");
         NAMES.put("bolt_armor_trim_smithing_template", "锻造模板");
@@ -956,6 +1011,11 @@ public final class NameZh {
         NAMES.put("bone_meal", "骨粉");
         NAMES.put("book", "书");
         NAMES.put("bookshelf", "书架");
+        NAMES.put("boots_chain", "锁链靴子");
+        NAMES.put("boots_cloth", "皮革靴子");
+        NAMES.put("boots_diamond", "钻石靴子");
+        NAMES.put("boots_gold", "金靴子");
+        NAMES.put("boots_iron", "铁靴子");
         NAMES.put("bordure_indented_banner_pattern", "波纹边旗帜图案");
         NAMES.put("bow", "弓");
         NAMES.put("bowl", "碗");
@@ -965,6 +1025,9 @@ public final class NameZh {
         NAMES.put("brain_coral_wall_fan", "墙上的脑纹珊瑚扇");
         NAMES.put("bread", "面包");
         NAMES.put("breeze", "旋风人");
+    }
+
+    private static void load8() {
         NAMES.put("breeze_rod", "旋风棒");
         NAMES.put("breeze_spawn_egg", "旋风人刷怪蛋");
         NAMES.put("breeze_wind_charge", "风弹");
@@ -977,6 +1040,7 @@ public final class NameZh {
         NAMES.put("brick_wall", "红砖墙");
         NAMES.put("bricks", "红砖块");
         NAMES.put("brittle_ice", "脆冰");
+        NAMES.put("broken_elytra", "破损的鞘翅");
         NAMES.put("brown_banner", "棕色旗帜");
         NAMES.put("brown_bed", "棕色床");
         NAMES.put("brown_bundle", "棕色收纳袋");
@@ -1010,6 +1074,8 @@ public final class NameZh {
         NAMES.put("bubble_coral_wall_fan", "墙上的气泡珊瑚扇");
         NAMES.put("bubble_pop", "气泡破裂");
         NAMES.put("bucket", "铁桶");
+        NAMES.put("bucket_lava", "熔岩桶");
+        NAMES.put("bucket_water", "水桶");
         NAMES.put("budding_amethyst", "紫水晶母岩");
         NAMES.put("bundle", "收纳袋");
         NAMES.put("bundle.empty", "空");
@@ -1021,11 +1087,9 @@ public final class NameZh {
         NAMES.put("buried_treasure_map", "藏宝图");
         NAMES.put("buried_trial_chambers_map", "埋藏的试炼密室地图");
         NAMES.put("burn_pottery_shard", "烈焰纹样陶片");
-    }
-
-    private static void load8() {
         NAMES.put("burn_pottery_sherd", "烈焰纹样陶片");
         NAMES.put("bush", "灌木丛");
+        NAMES.put("button", "按钮");
         NAMES.put("cactus", "仙人掌");
         NAMES.put("cactus_flower", "仙人掌花");
         NAMES.put("cake", "蛋糕");
@@ -1045,7 +1109,9 @@ public final class NameZh {
         NAMES.put("candle", "蜡烛");
         NAMES.put("candle_cake", "插上蜡烛的蛋糕");
         NAMES.put("carrot", "胡萝卜");
+        NAMES.put("carrot_golden", "金胡萝卜");
         NAMES.put("carrot_on_a_stick", "胡萝卜钓竿");
+        NAMES.put("carrot_on_astick", "胡萝卜钓竿");
         NAMES.put("carrots", "胡萝卜");
         NAMES.put("cartography_table", "制图台");
         NAMES.put("carved_pumpkin", "雕刻南瓜");
@@ -1059,6 +1125,7 @@ public final class NameZh {
         NAMES.put("cave_vines_plant", "洞穴藤蔓植株");
         NAMES.put("chain", "锁链");
         NAMES.put("chain_command_block", "连锁型命令方块");
+        NAMES.put("chain_command_block_conditional", "连锁型条件命令方块");
         NAMES.put("chainmail_boots", "锁链靴子");
         NAMES.put("chainmail_chestplate", "锁链胸甲");
         NAMES.put("chainmail_helmet", "锁链头盔");
@@ -1081,13 +1148,24 @@ public final class NameZh {
         NAMES.put("cherry_slab", "樱花木台阶");
         NAMES.put("cherry_stairs", "樱花木楼梯");
         NAMES.put("cherry_trapdoor", "樱花木活板门");
+    }
+
+    private static void load9() {
         NAMES.put("cherry_wall_hanging_sign", "墙上的悬挂式樱花木告示牌");
         NAMES.put("cherry_wall_sign", "墙上的樱花木告示牌");
         NAMES.put("cherry_wood", "樱花木");
         NAMES.put("chest", "箱子");
         NAMES.put("chest_boat", "运输船");
         NAMES.put("chest_minecart", "运输矿车");
+        NAMES.put("chest_trap", "陷阱箱");
+        NAMES.put("chestplate_chain", "锁链胸甲");
+        NAMES.put("chestplate_cloth", "皮革外套");
+        NAMES.put("chestplate_diamond", "钻石胸甲");
+        NAMES.put("chestplate_gold", "金胸甲");
+        NAMES.put("chestplate_iron", "铁胸甲");
         NAMES.put("chicken", "鸡");
+        NAMES.put("chicken_cooked", "熟鸡肉");
+        NAMES.put("chicken_raw", "生鸡肉");
         NAMES.put("chicken_spawn_egg", "鸡刷怪蛋");
         NAMES.put("chipped_anvil", "开裂的铁砧");
         NAMES.put("chiseled_bookshelf", "雕纹书架");
@@ -1107,7 +1185,9 @@ public final class NameZh {
         NAMES.put("chiseled_tuff", "雕纹凝灰岩");
         NAMES.put("chiseled_tuff_bricks", "雕纹凝灰岩砖");
         NAMES.put("chorus_flower", "紫颂花");
+        NAMES.put("chorus_flower_dead", "凋谢的紫颂花");
         NAMES.put("chorus_fruit", "紫颂果");
+        NAMES.put("chorus_fruit_popped", "爆裂紫颂果");
         NAMES.put("chorus_plant", "紫颂植株");
         NAMES.put("cinnabar", "朱砂");
         NAMES.put("cinnabar_brick_slab", "朱砂砖台阶");
@@ -1120,8 +1200,43 @@ public final class NameZh {
         NAMES.put("cit", "物品模型");
         NAMES.put("clay", "黏土");
         NAMES.put("clay_ball", "黏土球");
+        NAMES.put("clay_hardened", "陶瓦");
+        NAMES.put("clay_hardened_stained", "染色陶瓦");
+        NAMES.put("clay_hardened_stained_black", "黑色陶瓦");
+        NAMES.put("clay_hardened_stained_blue", "蓝色陶瓦");
+        NAMES.put("clay_hardened_stained_brown", "棕色陶瓦");
+        NAMES.put("clay_hardened_stained_cyan", "青色陶瓦");
+        NAMES.put("clay_hardened_stained_gray", "灰色陶瓦");
+        NAMES.put("clay_hardened_stained_green", "绿色陶瓦");
+        NAMES.put("clay_hardened_stained_light_blue", "淡蓝色陶瓦");
+        NAMES.put("clay_hardened_stained_lime", "黄绿色陶瓦");
+        NAMES.put("clay_hardened_stained_magenta", "品红色陶瓦");
+        NAMES.put("clay_hardened_stained_orange", "橙色陶瓦");
+        NAMES.put("clay_hardened_stained_pink", "粉红色陶瓦");
+        NAMES.put("clay_hardened_stained_purple", "紫色陶瓦");
+        NAMES.put("clay_hardened_stained_red", "红色陶瓦");
+        NAMES.put("clay_hardened_stained_silver", "淡灰色陶瓦");
+        NAMES.put("clay_hardened_stained_white", "白色陶瓦");
+        NAMES.put("clay_hardened_stained_yellow", "黄色陶瓦");
         NAMES.put("clock", "时钟");
         NAMES.put("closed_eyeblossom", "闭合的眼眸花");
+        NAMES.put("cloth", "羊毛");
+        NAMES.put("cloth_black", "黑色羊毛");
+        NAMES.put("cloth_blue", "蓝色羊毛");
+        NAMES.put("cloth_brown", "棕色羊毛");
+        NAMES.put("cloth_cyan", "青色羊毛");
+        NAMES.put("cloth_gray", "灰色羊毛");
+        NAMES.put("cloth_green", "绿色羊毛");
+        NAMES.put("cloth_light_blue", "淡蓝色羊毛");
+        NAMES.put("cloth_lime", "黄绿色羊毛");
+        NAMES.put("cloth_magenta", "品红色羊毛");
+        NAMES.put("cloth_orange", "橙色羊毛");
+        NAMES.put("cloth_pink", "粉红色羊毛");
+        NAMES.put("cloth_purple", "紫色羊毛");
+        NAMES.put("cloth_red", "红色羊毛");
+        NAMES.put("cloth_silver", "淡灰色羊毛");
+        NAMES.put("cloth_white", "白色羊毛");
+        NAMES.put("cloth_yellow", "黄色羊毛");
         NAMES.put("cloud", "云");
         NAMES.put("coal", "煤炭");
         NAMES.put("coal_block", "煤炭块");
@@ -1129,6 +1244,8 @@ public final class NameZh {
         NAMES.put("coarse_dirt", "砂土");
         NAMES.put("coast_armor_trim_smithing_template", "锻造模板");
         NAMES.put("coast_armor_trim_smithing_template.new", "海岸盔甲纹饰");
+        NAMES.put("cobble_wall_mossy", "苔石墙");
+        NAMES.put("cobble_wall_normal", "圆石墙");
         NAMES.put("cobbled_deepslate", "深板岩圆石");
         NAMES.put("cobbled_deepslate_slab", "深板岩圆石台阶");
         NAMES.put("cobbled_deepslate_stairs", "深板岩圆石楼梯");
@@ -1144,16 +1261,49 @@ public final class NameZh {
         NAMES.put("cocoa_beans", "可可豆");
         NAMES.put("cod", "鳕鱼");
         NAMES.put("cod_bucket", "鳕鱼桶");
-    }
-
-    private static void load9() {
         NAMES.put("cod_spawn_egg", "鳕鱼刷怪蛋");
         NAMES.put("colormap", "植被颜色");
         NAMES.put("command_block", "命令方块");
+        NAMES.put("command_block_conditional", "条件命令方块");
         NAMES.put("command_block_minecart", "命令方块矿车");
         NAMES.put("comparator", "红石比较器");
         NAMES.put("compass", "指南针");
         NAMES.put("composter", "堆肥桶");
+        NAMES.put("concrete_black", "黑色混凝土");
+        NAMES.put("concrete_blue", "蓝色混凝土");
+    }
+
+    private static void load10() {
+        NAMES.put("concrete_brown", "棕色混凝土");
+        NAMES.put("concrete_cyan", "青色混凝土");
+        NAMES.put("concrete_gray", "灰色混凝土");
+        NAMES.put("concrete_green", "绿色混凝土");
+        NAMES.put("concrete_light_blue", "淡蓝色混凝土");
+        NAMES.put("concrete_lime", "黄绿色混凝土");
+        NAMES.put("concrete_magenta", "品红色混凝土");
+        NAMES.put("concrete_orange", "橙色混凝土");
+        NAMES.put("concrete_pink", "粉红色混凝土");
+        NAMES.put("concrete_powder_black", "黑色混凝土粉末");
+        NAMES.put("concrete_powder_blue", "蓝色混凝土粉末");
+        NAMES.put("concrete_powder_brown", "棕色混凝土粉末");
+        NAMES.put("concrete_powder_cyan", "青色混凝土粉末");
+        NAMES.put("concrete_powder_gray", "灰色混凝土粉末");
+        NAMES.put("concrete_powder_green", "绿色混凝土粉末");
+        NAMES.put("concrete_powder_light_blue", "淡蓝色混凝土粉末");
+        NAMES.put("concrete_powder_lime", "黄绿色混凝土粉末");
+        NAMES.put("concrete_powder_magenta", "品红色混凝土粉末");
+        NAMES.put("concrete_powder_orange", "橙色混凝土粉末");
+        NAMES.put("concrete_powder_pink", "粉红色混凝土粉末");
+        NAMES.put("concrete_powder_purple", "紫色混凝土粉末");
+        NAMES.put("concrete_powder_red", "红色混凝土粉末");
+        NAMES.put("concrete_powder_silver", "淡灰色混凝土粉末");
+        NAMES.put("concrete_powder_white", "白色混凝土粉末");
+        NAMES.put("concrete_powder_yellow", "黄色混凝土粉末");
+        NAMES.put("concrete_purple", "紫色混凝土");
+        NAMES.put("concrete_red", "红色混凝土");
+        NAMES.put("concrete_silver", "淡灰色混凝土");
+        NAMES.put("concrete_white", "白色混凝土");
+        NAMES.put("concrete_yellow", "黄色混凝土");
         NAMES.put("conduit", "潮涌核心");
         NAMES.put("cooked_beef", "牛排");
         NAMES.put("cooked_chicken", "熟鸡肉");
@@ -1235,6 +1385,7 @@ public final class NameZh {
         NAMES.put("crimson_wall_sign", "墙上的绯红木告示牌");
         NAMES.put("crit", "暴击");
         NAMES.put("critical_hit", "暴击");
+        NAMES.put("crops", "农作物");
         NAMES.put("crossbow", "弩");
         NAMES.put("crossbow.projectile", "弹射物：");
         NAMES.put("crossbow.projectile.multiple", "弹射物：%s × %s");
@@ -1243,6 +1394,9 @@ public final class NameZh {
         NAMES.put("crosshair_attack_indicator_background", "攻击指示器背景");
         NAMES.put("crosshair_attack_indicator_progress", "攻击指示器进度");
         NAMES.put("crying_obsidian", "哭泣的黑曜石");
+    }
+
+    private static void load11() {
         NAMES.put("ctm", "连接纹理");
         NAMES.put("cushion", "坐垫");
         NAMES.put("cut_copper", "切制铜块");
@@ -1267,9 +1421,6 @@ public final class NameZh {
         NAMES.put("cyan_glazed_terracotta", "青色带釉陶瓦");
         NAMES.put("cyan_harness", "青色挽具");
         NAMES.put("cyan_shulker_box", "青色潜影盒");
-    }
-
-    private static void load10() {
         NAMES.put("cyan_stained_glass", "青色染色玻璃");
         NAMES.put("cyan_stained_glass_pane", "青色染色玻璃板");
         NAMES.put("cyan_terracotta", "青色陶瓦");
@@ -1327,6 +1478,9 @@ public final class NameZh {
         NAMES.put("dead_tube_coral_block", "失活的管珊瑚块");
         NAMES.put("dead_tube_coral_fan", "失活的管珊瑚扇");
         NAMES.put("dead_tube_coral_wall_fan", "墙上的失活管珊瑚扇");
+        NAMES.put("deadbush", "枯死的灌木");
+        NAMES.put("debug", "调试纹理");
+        NAMES.put("debug2", "调试纹理 2");
         NAMES.put("debug_stick", "调试棒");
         NAMES.put("debug_stick.empty", "%s不具备属性");
         NAMES.put("debug_stick.select", "已选择“%s”（%s）");
@@ -1363,17 +1517,24 @@ public final class NameZh {
         NAMES.put("diamond_horse_armor", "钻石马铠");
         NAMES.put("diamond_leggings", "钻石护腿");
         NAMES.put("diamond_nautilus_armor", "钻石鹦鹉螺铠");
+    }
+
+    private static void load12() {
         NAMES.put("diamond_ore", "钻石矿石");
         NAMES.put("diamond_pickaxe", "钻石镐");
         NAMES.put("diamond_shovel", "钻石锹");
         NAMES.put("diamond_spear", "钻石矛");
         NAMES.put("diamond_sword", "钻石剑");
+        NAMES.put("diode", "红石中继器");
         NAMES.put("diorite", "闪长岩");
         NAMES.put("diorite_slab", "闪长岩台阶");
         NAMES.put("diorite_stairs", "闪长岩楼梯");
         NAMES.put("diorite_wall", "闪长岩墙");
         NAMES.put("dirt", "泥土");
+        NAMES.put("dirt_coarse", "砂土");
+        NAMES.put("dirt_default", "泥土");
         NAMES.put("dirt_path", "土径");
+        NAMES.put("dirt_podzol", "灰化土");
         NAMES.put("disc_fragment_5", "唱片残片");
         NAMES.put("disc_fragment_5.desc", "音乐唱片 - 5");
         NAMES.put("dispenser", "发射器");
@@ -1382,6 +1543,21 @@ public final class NameZh {
         NAMES.put("dolphin_spawn_egg", "海豚刷怪蛋");
         NAMES.put("donkey", "驴");
         NAMES.put("donkey_spawn_egg", "驴刷怪蛋");
+        NAMES.put("door_acacia", "金合欢木门");
+        NAMES.put("door_birch", "白桦木门");
+        NAMES.put("door_dark_oak", "深色橡木门");
+        NAMES.put("door_iron", "铁门");
+        NAMES.put("door_jungle", "丛林木门");
+        NAMES.put("door_oak", "橡木门");
+        NAMES.put("door_spruce", "云杉木门");
+        NAMES.put("door_wood", "木门");
+        NAMES.put("double_plant", "植物");
+        NAMES.put("double_plant_fern", "蕨");
+        NAMES.put("double_plant_grass", "高草");
+        NAMES.put("double_plant_paeonia", "牡丹");
+        NAMES.put("double_plant_rose", "玫瑰丛");
+        NAMES.put("double_plant_sunflower", "向日葵");
+        NAMES.put("double_plant_syringa", "丁香");
         NAMES.put("dragon_breath", "龙息");
         NAMES.put("dragon_egg", "龙蛋");
         NAMES.put("dragon_fireball", "末影龙火球");
@@ -1390,9 +1566,6 @@ public final class NameZh {
         NAMES.put("dried_ghast", "失水恶魂");
         NAMES.put("dried_kelp", "干海带");
         NAMES.put("dried_kelp_block", "干海带块");
-    }
-
-    private static void load11() {
         NAMES.put("drip_fall", "水滴落下");
         NAMES.put("drip_hang", "水滴悬挂");
         NAMES.put("drip_land", "水滴落地");
@@ -1409,6 +1582,22 @@ public final class NameZh {
         NAMES.put("dust", "灰尘");
         NAMES.put("dust_color_transition", "彩色尘土");
         NAMES.put("dust_plume", "尘卷");
+        NAMES.put("dye_powder.black", "墨囊");
+        NAMES.put("dye_powder.blue", "青金石");
+        NAMES.put("dye_powder.brown", "可可豆");
+        NAMES.put("dye_powder.cyan", "青色染料");
+        NAMES.put("dye_powder.gray", "灰色染料");
+        NAMES.put("dye_powder.green", "仙人掌绿");
+        NAMES.put("dye_powder.light_blue", "淡蓝色染料");
+        NAMES.put("dye_powder.lime", "黄绿色染料");
+        NAMES.put("dye_powder.magenta", "品红色染料");
+        NAMES.put("dye_powder.orange", "橙色染料");
+        NAMES.put("dye_powder.pink", "粉红色染料");
+        NAMES.put("dye_powder.purple", "紫色染料");
+        NAMES.put("dye_powder.red", "玫瑰红");
+        NAMES.put("dye_powder.silver", "淡灰色染料");
+        NAMES.put("dye_powder.white", "骨粉");
+        NAMES.put("dye_powder.yellow", "蒲公英黄");
         NAMES.put("echo_shard", "回响碎片");
         NAMES.put("effect", "效果粒子");
         NAMES.put("egg", "掷出的鸡蛋");
@@ -1424,7 +1613,9 @@ public final class NameZh {
         NAMES.put("enchanted_hit", "附魔命中");
         NAMES.put("enchanting_table", "附魔台");
         NAMES.put("enchanting_table_book", "附魔台书");
+        NAMES.put("enchantment_table", "附魔台");
         NAMES.put("end.txt", "终末诗");
+        NAMES.put("end_bricks", "末地石砖");
         NAMES.put("end_crystal", "末地水晶");
         NAMES.put("end_gateway", "末地折跃门");
         NAMES.put("end_portal", "末地传送门");
@@ -1447,9 +1638,15 @@ public final class NameZh {
         NAMES.put("enderman_spawn_egg", "末影人刷怪蛋");
         NAMES.put("endermite", "末影螨");
         NAMES.put("endermite_spawn_egg", "末影螨刷怪蛋");
+        NAMES.put("endframe", "末地传送门框");
+        NAMES.put("evocation_illager", "唤魔者");
+    }
+
+    private static void load13() {
         NAMES.put("evoker", "唤魔者");
         NAMES.put("evoker_fangs", "唤魔者尖牙");
         NAMES.put("evoker_spawn_egg", "唤魔者刷怪蛋");
+        NAMES.put("exp_bottle", "附魔之瓶");
         NAMES.put("experience_bottle", "掷出的附魔之瓶");
         NAMES.put("experience_orb", "经验球");
         NAMES.put("explorer_pottery_shard", "探险纹样陶片");
@@ -1476,9 +1673,13 @@ public final class NameZh {
         NAMES.put("falling_block", "下落的方块");
         NAMES.put("falling_block_type", "下落的%s");
         NAMES.put("falling_dust", "落尘");
+        NAMES.put("falling_sand", "下落的方块");
         NAMES.put("farmland", "耕地");
         NAMES.put("farmland_moist", "湿润耕地");
         NAMES.put("feather", "羽毛");
+        NAMES.put("fence", "橡木栅栏");
+        NAMES.put("fence_gate", "橡木栅栏门");
+        NAMES.put("fence_iron", "铁栏杆");
         NAMES.put("fermented_spider_eye", "发酵蛛眼");
         NAMES.put("fern", "蕨");
         NAMES.put("field_masoned_banner_pattern", "砖纹旗帜图案");
@@ -1513,9 +1714,6 @@ public final class NameZh {
         NAMES.put("firework_star.magenta", "品红色");
         NAMES.put("firework_star.orange", "橙色");
         NAMES.put("firework_star.pink", "粉红色");
-    }
-
-    private static void load12() {
         NAMES.put("firework_star.purple", "紫色");
         NAMES.put("firework_star.red", "红色");
         NAMES.put("firework_star.shape", "未知形状");
@@ -1527,7 +1725,14 @@ public final class NameZh {
         NAMES.put("firework_star.trail", "踪迹");
         NAMES.put("firework_star.white", "白色");
         NAMES.put("firework_star.yellow", "黄色");
+        NAMES.put("fireworks", "烟花火箭");
         NAMES.put("fireworks_charge", "烟花火箭");
+        NAMES.put("fish.clownfish.raw", "小丑鱼");
+        NAMES.put("fish.cod.cooked", "熟鱼");
+        NAMES.put("fish.cod.raw", "生鱼");
+        NAMES.put("fish.pufferfish.raw", "河豚");
+        NAMES.put("fish.salmon.cooked", "熟鲑鱼");
+        NAMES.put("fish.salmon.raw", "生鲑鱼");
         NAMES.put("fishing_bobber", "浮漂");
         NAMES.put("fishing_hook", "鱼钩");
         NAMES.put("fishing_rod", "钓鱼竿");
@@ -1541,17 +1746,33 @@ public final class NameZh {
         NAMES.put("flow_banner_pattern.desc", "涡流");
         NAMES.put("flow_banner_pattern.new", "涡流旗帜图案");
         NAMES.put("flow_pottery_sherd", "涡流纹样陶片");
+        NAMES.put("flower1", "花");
+        NAMES.put("flower1_dandelion", "蒲公英");
+        NAMES.put("flower2", "花");
+        NAMES.put("flower2_allium", "绒球葱");
+        NAMES.put("flower2_blue_orchid", "兰花");
+        NAMES.put("flower2_houstonia", "茜草花");
+        NAMES.put("flower2_oxeye_daisy", "滨菊");
+        NAMES.put("flower2_poppy", "虞美人");
+        NAMES.put("flower2_tulip_orange", "橙色郁金香");
+        NAMES.put("flower2_tulip_pink", "粉红色郁金香");
+        NAMES.put("flower2_tulip_red", "红色郁金香");
+        NAMES.put("flower2_tulip_white", "白色郁金香");
         NAMES.put("flower_banner_pattern", "旗帜图案");
         NAMES.put("flower_banner_pattern.desc", "花朵盾徽");
         NAMES.put("flower_banner_pattern.new", "花朵盾徽旗帜图案");
         NAMES.put("flower_paeonia", "牡丹");
         NAMES.put("flower_pot", "花盆");
+    }
+
+    private static void load14() {
         NAMES.put("flowering_azalea", "盛开的杜鹃花丛");
         NAMES.put("flowering_azalea_leaves", "盛开的杜鹃树叶");
         NAMES.put("font", "字体");
         NAMES.put("footprint", "足迹");
         NAMES.put("fox", "狐狸");
         NAMES.put("fox_spawn_egg", "狐狸刷怪蛋");
+        NAMES.put("frame", "物品展示框");
         NAMES.put("friend_pottery_shard", "挚友纹样陶片");
         NAMES.put("friend_pottery_sherd", "挚友纹样陶片");
         NAMES.put("frog", "青蛙");
@@ -1573,6 +1794,39 @@ public final class NameZh {
         NAMES.put("glass_bottle", "玻璃瓶");
         NAMES.put("glass_clear", "玻璃");
         NAMES.put("glass_pane", "玻璃板");
+        NAMES.put("glass_pane_top_black", "黑色染色玻璃板边");
+        NAMES.put("glass_pane_top_blue", "蓝色染色玻璃板边");
+        NAMES.put("glass_pane_top_brown", "棕色染色玻璃板边");
+        NAMES.put("glass_pane_top_cyan", "青色染色玻璃板边");
+        NAMES.put("glass_pane_top_gray", "灰色染色玻璃板边");
+        NAMES.put("glass_pane_top_green", "绿色染色玻璃板边");
+        NAMES.put("glass_pane_top_light_blue", "淡蓝色染色玻璃板边");
+        NAMES.put("glass_pane_top_light_gray", "淡灰色染色玻璃板边");
+        NAMES.put("glass_pane_top_lime", "黄绿色染色玻璃板边");
+        NAMES.put("glass_pane_top_magenta", "品红色染色玻璃板边");
+        NAMES.put("glass_pane_top_orange", "橙色染色玻璃板边");
+        NAMES.put("glass_pane_top_pink", "粉红色染色玻璃板边");
+        NAMES.put("glass_pane_top_purple", "紫色染色玻璃板边");
+        NAMES.put("glass_pane_top_red", "红色染色玻璃板边");
+        NAMES.put("glass_pane_top_white", "白色染色玻璃板边");
+        NAMES.put("glass_pane_top_yellow", "黄色染色玻璃板边");
+        NAMES.put("glazed_terracotta_black", "黑色带釉陶瓦");
+        NAMES.put("glazed_terracotta_blue", "蓝色带釉陶瓦");
+        NAMES.put("glazed_terracotta_brown", "棕色带釉陶瓦");
+        NAMES.put("glazed_terracotta_cyan", "青色带釉陶瓦");
+        NAMES.put("glazed_terracotta_gray", "灰色带釉陶瓦");
+        NAMES.put("glazed_terracotta_green", "绿色带釉陶瓦");
+        NAMES.put("glazed_terracotta_light_blue", "淡蓝色带釉陶瓦");
+        NAMES.put("glazed_terracotta_light_gray", "淡灰色带釉陶瓦");
+        NAMES.put("glazed_terracotta_lime", "黄绿色带釉陶瓦");
+        NAMES.put("glazed_terracotta_magenta", "品红色带釉陶瓦");
+        NAMES.put("glazed_terracotta_orange", "橙色带釉陶瓦");
+        NAMES.put("glazed_terracotta_pink", "粉红色带釉陶瓦");
+        NAMES.put("glazed_terracotta_purple", "紫色带釉陶瓦");
+        NAMES.put("glazed_terracotta_red", "红色带釉陶瓦");
+        NAMES.put("glazed_terracotta_silver", "淡灰色带釉陶瓦");
+        NAMES.put("glazed_terracotta_white", "白色带釉陶瓦");
+        NAMES.put("glazed_terracotta_yellow", "黄色带釉陶瓦");
         NAMES.put("glint", "闪光");
         NAMES.put("glistering_melon_slice", "闪烁的西瓜片");
         NAMES.put("globe_banner_pattern", "旗帜图案");
@@ -1605,6 +1859,7 @@ public final class NameZh {
         NAMES.put("golden_leggings", "金护腿");
         NAMES.put("golden_nautilus_armor", "金鹦鹉螺铠");
         NAMES.put("golden_pickaxe", "金镐");
+        NAMES.put("golden_rail", "充能铁轨");
         NAMES.put("golden_shovel", "金锹");
         NAMES.put("golden_spear", "金矛");
         NAMES.put("golden_sword", "金剑");
@@ -1618,6 +1873,11 @@ public final class NameZh {
         NAMES.put("grass_block_side_overlay", "草方块叠加");
         NAMES.put("grass_block_snow", "草方块(雪)");
         NAMES.put("grass_block_top", "草方块顶部");
+        NAMES.put("grass_path", "草径");
+        NAMES.put("grass_side", "草方块");
+        NAMES.put("grass_side_overlay", "草方块");
+        NAMES.put("grass_side_snowed", "草方块");
+        NAMES.put("grass_top", "草方块");
         NAMES.put("gravel", "沙砾");
         NAMES.put("gray_banner", "灰色旗帜");
         NAMES.put("gray_bed", "灰色床");
@@ -1626,6 +1886,9 @@ public final class NameZh {
         NAMES.put("gray_candle_cake", "插上灰色蜡烛的蛋糕");
         NAMES.put("gray_carpet", "灰色地毯");
         NAMES.put("gray_concrete", "灰色混凝土");
+    }
+
+    private static void load15() {
         NAMES.put("gray_concrete_powder", "灰色混凝土粉末");
         NAMES.put("gray_concrete_slab", "灰色混凝土台阶");
         NAMES.put("gray_concrete_stairs", "灰色混凝土楼梯");
@@ -1636,9 +1899,6 @@ public final class NameZh {
         NAMES.put("gray_shulker_box", "灰色潜影盒");
         NAMES.put("gray_stained_glass", "灰色染色玻璃");
         NAMES.put("gray_stained_glass_pane", "灰色染色玻璃板");
-    }
-
-    private static void load13() {
         NAMES.put("gray_terracotta", "灰色陶瓦");
         NAMES.put("gray_wool", "灰色羊毛");
         NAMES.put("gray_wool_slab", "灰色羊毛台阶");
@@ -1678,6 +1938,11 @@ public final class NameZh {
         NAMES.put("happy_ghast_spawn_egg", "快乐恶魂刷怪蛋");
         NAMES.put("happy_villager", "村民开心");
         NAMES.put("harness", "挽具");
+        NAMES.put("hatchet_diamond", "钻石斧");
+        NAMES.put("hatchet_gold", "金斧");
+        NAMES.put("hatchet_iron", "铁斧");
+        NAMES.put("hatchet_stone", "石斧");
+        NAMES.put("hatchet_wood", "木斧");
         NAMES.put("hay_block", "干草捆");
         NAMES.put("heart", "爱心");
         NAMES.put("heart_of_the_sea", "海洋之心");
@@ -1687,6 +1952,18 @@ public final class NameZh {
         NAMES.put("heartbreak_pottery_sherd", "心碎纹样陶片");
         NAMES.put("heavy_core", "沉重核心");
         NAMES.put("heavy_weighted_pressure_plate", "重质测重压力板");
+        NAMES.put("hellrock", "地狱岩");
+        NAMES.put("hellsand", "灵魂沙");
+        NAMES.put("helmet_chain", "锁链头盔");
+        NAMES.put("helmet_cloth", "皮革帽子");
+        NAMES.put("helmet_diamond", "钻石头盔");
+        NAMES.put("helmet_gold", "金头盔");
+        NAMES.put("helmet_iron", "铁头盔");
+        NAMES.put("hoe_diamond", "钻石锄");
+        NAMES.put("hoe_gold", "金锄");
+        NAMES.put("hoe_iron", "铁锄");
+        NAMES.put("hoe_stone", "石锄");
+        NAMES.put("hoe_wood", "木锄");
         NAMES.put("hoglin", "疣猪兽");
         NAMES.put("hoglin_spawn_egg", "疣猪兽刷怪蛋");
         NAMES.put("honey_block", "蜂蜜块");
@@ -1703,6 +1980,9 @@ public final class NameZh {
         NAMES.put("horn_coral_wall_fan", "墙上的鹿角珊瑚扇");
         NAMES.put("horse", "马");
         NAMES.put("horse_spawn_egg", "马刷怪蛋");
+        NAMES.put("horsearmordiamond", "钻石马铠");
+        NAMES.put("horsearmorgold", "金马铠");
+        NAMES.put("horsearmormetal", "铁马铠");
         NAMES.put("host_armor_trim_smithing_template", "锻造模板");
         NAMES.put("host_armor_trim_smithing_template.new", "雇主盔甲纹饰");
         NAMES.put("howl_pottery_shard", "狼嚎纹样陶片");
@@ -1715,7 +1995,9 @@ public final class NameZh {
         NAMES.put("ice", "冰");
         NAMES.put("ice_ball", "冰球");
         NAMES.put("ice_crystal", "冰晶");
+        NAMES.put("ice_packed", "浮冰");
         NAMES.put("icicle", "冰锥");
+        NAMES.put("illusion_illager", "幻术师");
         NAMES.put("illusioner", "幻术师");
         NAMES.put("infested_chiseled_stone_bricks", "虫蚀雕纹石砖");
         NAMES.put("infested_cobblestone", "虫蚀圆石");
@@ -1724,7 +2006,12 @@ public final class NameZh {
         NAMES.put("infested_mossy_stone_bricks", "虫蚀苔石砖");
         NAMES.put("infested_stone", "虫蚀石头");
         NAMES.put("infested_stone_bricks", "虫蚀石砖");
+        NAMES.put("ingot_gold", "金锭");
+        NAMES.put("ingot_iron", "铁锭");
         NAMES.put("ink_sac", "墨囊");
+    }
+
+    private static void load16() {
         NAMES.put("interaction", "交互实体");
         NAMES.put("iron_axe", "铁斧");
         NAMES.put("iron_bars", "铁栏杆");
@@ -1759,9 +2046,6 @@ public final class NameZh {
         NAMES.put("jungle_button", "丛林木按钮");
         NAMES.put("jungle_chest_boat", "丛林木运输船");
         NAMES.put("jungle_door", "丛林木门");
-    }
-
-    private static void load14() {
         NAMES.put("jungle_explorer_map", "丛林探险家地图");
         NAMES.put("jungle_fence", "丛林木栅栏");
         NAMES.put("jungle_fence_gate", "丛林木栅栏门");
@@ -1796,10 +2080,12 @@ public final class NameZh {
         NAMES.put("lava_bucket", "熔岩桶");
         NAMES.put("lava_cauldron", "装有熔岩的炼药锅");
         NAMES.put("lava_flow", "岩浆(流动)");
+        NAMES.put("lava_slime", "岩浆怪");
         NAMES.put("lava_still", "岩浆(静止)");
         NAMES.put("lead", "拴绳");
         NAMES.put("lead_knot", "拴绳结");
         NAMES.put("leaf_litter", "枯叶堆");
+        NAMES.put("leash", "拴绳");
         NAMES.put("leash_knot", "拴绳结");
         NAMES.put("leather", "皮革");
         NAMES.put("leather_boots", "皮革靴子");
@@ -1807,7 +2093,19 @@ public final class NameZh {
         NAMES.put("leather_helmet", "皮革帽子");
         NAMES.put("leather_horse_armor", "皮革马铠");
         NAMES.put("leather_leggings", "皮革裤子");
+        NAMES.put("leaves", "树叶");
+        NAMES.put("leaves_acacia", "金合欢树叶");
+        NAMES.put("leaves_big_oak", "深色橡树树叶");
+        NAMES.put("leaves_birch", "白桦树叶");
+        NAMES.put("leaves_jungle", "丛林树叶");
+        NAMES.put("leaves_oak", "橡树树叶");
+        NAMES.put("leaves_spruce", "云杉树叶");
         NAMES.put("lectern", "讲台");
+        NAMES.put("leggings_chain", "锁链护腿");
+        NAMES.put("leggings_cloth", "皮革裤子");
+        NAMES.put("leggings_diamond", "钻石护腿");
+        NAMES.put("leggings_gold", "金护腿");
+        NAMES.put("leggings_iron", "铁护腿");
         NAMES.put("lever", "拉杆");
         NAMES.put("light", "光源方块");
         NAMES.put("light_blue_banner", "淡蓝色旗帜");
@@ -1834,6 +2132,9 @@ public final class NameZh {
         NAMES.put("light_gray_banner", "淡灰色旗帜");
         NAMES.put("light_gray_bed", "淡灰色床");
         NAMES.put("light_gray_bundle", "淡灰色收纳袋");
+    }
+
+    private static void load17() {
         NAMES.put("light_gray_candle", "淡灰色蜡烛");
         NAMES.put("light_gray_candle_cake", "插上淡灰色蜡烛的蛋糕");
         NAMES.put("light_gray_carpet", "淡灰色地毯");
@@ -1853,6 +2154,7 @@ public final class NameZh {
         NAMES.put("light_gray_wool_slab", "淡灰色羊毛台阶");
         NAMES.put("light_gray_wool_stairs", "淡灰色羊毛楼梯");
         NAMES.put("light_weighted_pressure_plate", "轻质测重压力板");
+        NAMES.put("lightgem", "荧石");
         NAMES.put("lightmap", "光照贴图");
         NAMES.put("lightning_bolt", "闪电束");
         NAMES.put("lightning_rod", "避雷针");
@@ -1882,9 +2184,6 @@ public final class NameZh {
         NAMES.put("lime_wool_stairs", "黄绿色羊毛楼梯");
         NAMES.put("lingering_potion", "滞留药水");
         NAMES.put("lingering_potion.effect.awkward", "滞留型粗制的药水");
-    }
-
-    private static void load15() {
         NAMES.put("lingering_potion.effect.empty", "不可合成的滞留型药水");
         NAMES.put("lingering_potion.effect.fire_resistance", "滞留型抗火药水");
         NAMES.put("lingering_potion.effect.freezing", "滞留型冰冻药水");
@@ -1911,11 +2210,20 @@ public final class NameZh {
         NAMES.put("lingering_potion.effect.weakness", "滞留型虚弱药水");
         NAMES.put("lingering_potion.effect.weaving", "滞留型盘丝药水");
         NAMES.put("lingering_potion.effect.wind_charged", "滞留型蓄风药水");
+        NAMES.put("litpumpkin", "南瓜灯");
         NAMES.put("llama", "羊驼");
         NAMES.put("llama_spawn_egg", "羊驼刷怪蛋");
         NAMES.put("llama_spit", "羊驼唾沫");
+        NAMES.put("lockedchest", "上锁的箱子");
         NAMES.put("lodestone", "磁石");
         NAMES.put("lodestone_compass", "磁石指针");
+        NAMES.put("log", "木头");
+        NAMES.put("log_acacia", "金合欢木");
+        NAMES.put("log_big_oak", "深色橡木");
+        NAMES.put("log_birch", "白桦木");
+        NAMES.put("log_jungle", "丛林木");
+        NAMES.put("log_oak", "橡木");
+        NAMES.put("log_spruce", "云杉木");
         NAMES.put("loom", "织布机");
         NAMES.put("mace", "重锤");
         NAMES.put("magenta_banner", "品红色旗帜");
@@ -1939,6 +2247,7 @@ public final class NameZh {
         NAMES.put("magenta_wool", "品红色羊毛");
         NAMES.put("magenta_wool_slab", "品红色羊毛台阶");
         NAMES.put("magenta_wool_stairs", "品红色羊毛楼梯");
+        NAMES.put("magma", "岩浆块");
         NAMES.put("magma_block", "岩浆块");
         NAMES.put("magma_cream", "岩浆膏");
         NAMES.put("magma_cube", "岩浆怪");
@@ -1946,6 +2255,9 @@ public final class NameZh {
         NAMES.put("mangrove_boat", "红树木船");
         NAMES.put("mangrove_button", "红树木按钮");
         NAMES.put("mangrove_chest_boat", "红树木运输船");
+    }
+
+    private static void load18() {
         NAMES.put("mangrove_door", "红树木门");
         NAMES.put("mangrove_fence", "红树木栅栏");
         NAMES.put("mangrove_fence_gate", "红树木栅栏门");
@@ -1967,24 +2279,41 @@ public final class NameZh {
         NAMES.put("mannequin", "玩家模型");
         NAMES.put("mannequin.label", "NPC");
         NAMES.put("map", "空地图");
+        NAMES.put("map_filled_markings", "地图标记");
         NAMES.put("marker", "标记");
         NAMES.put("medium_amethyst_bud", "中型紫晶芽");
         NAMES.put("melon", "西瓜");
         NAMES.put("melon_seeds", "西瓜种子");
         NAMES.put("melon_slice", "西瓜片");
         NAMES.put("melon_stem", "西瓜茎");
+        NAMES.put("milk", "牛奶");
         NAMES.put("milk_bucket", "奶桶");
         NAMES.put("minecart", "矿车");
+        NAMES.put("minecart_chest", "运输矿车");
+        NAMES.put("minecart_command_block", "命令方块矿车");
+        NAMES.put("minecart_furnace", "动力矿车");
+        NAMES.put("minecart_hopper", "漏斗矿车");
+        NAMES.put("minecart_tnt", "TNT矿车");
         NAMES.put("miner_pottery_shard", "采矿纹样陶片");
         NAMES.put("miner_pottery_sherd", "采矿纹样陶片");
         NAMES.put("mineshaft_map", "废弃矿井地图");
         NAMES.put("misc", "杂项");
         NAMES.put("mob", "生物");
+        NAMES.put("mob_spawner", "刷怪箱");
         NAMES.put("mobspawner", "刷怪笼");
         NAMES.put("mobspawner_flame", "刷怪笼火焰");
         NAMES.put("mojang_banner_pattern", "旗帜图案");
         NAMES.put("mojang_banner_pattern.desc", "Mojang徽标");
         NAMES.put("mojang_banner_pattern.new", "Mojang徽标旗帜图案");
+        NAMES.put("monster", "怪物");
+        NAMES.put("monster_placer", "生成");
+        NAMES.put("monster_stone_egg", "石头怪物蛋");
+        NAMES.put("monster_stone_egg_brick", "石砖怪物蛋");
+        NAMES.put("monster_stone_egg_chiseledbrick", "錾制石砖怪物蛋");
+        NAMES.put("monster_stone_egg_cobble", "圆石怪物蛋");
+        NAMES.put("monster_stone_egg_crackedbrick", "裂石砖怪物蛋");
+        NAMES.put("monster_stone_egg_mossybrick", "苔石砖怪物蛋");
+        NAMES.put("monster_stone_egg_stone", "石头怪物蛋");
         NAMES.put("mooshroom", "哞菇");
         NAMES.put("mooshroom_spawn_egg", "哞菇刷怪蛋");
         NAMES.put("moss_block", "苔藓块");
@@ -2005,14 +2334,15 @@ public final class NameZh {
         NAMES.put("mud_brick_stairs", "泥砖楼梯");
         NAMES.put("mud_brick_wall", "泥砖墙");
         NAMES.put("mud_bricks", "泥砖");
-    }
-
-    private static void load16() {
         NAMES.put("muddy_mangrove_roots", "沾泥的红树根");
         NAMES.put("mule", "骡");
         NAMES.put("mule_spawn_egg", "骡刷怪蛋");
+        NAMES.put("mushroom", "蘑菇");
+        NAMES.put("mushroom_block_inside", "蘑菇方块内部");
+        NAMES.put("mushroom_cow", "哞菇");
         NAMES.put("mushroom_stem", "蘑菇柄");
         NAMES.put("mushroom_stew", "蘑菇煲");
+        NAMES.put("music_block", "音符盒");
         NAMES.put("music_disc_11", "音乐唱片");
         NAMES.put("music_disc_11.desc", "C418 - 11");
         NAMES.put("music_disc_13", "音乐唱片");
@@ -2048,6 +2378,9 @@ public final class NameZh {
         NAMES.put("music_disc_relic.desc", "Aaron Cherof - Relic");
         NAMES.put("music_disc_stal", "音乐唱片");
         NAMES.put("music_disc_stal.desc", "C418 - stal");
+    }
+
+    private static void load19() {
         NAMES.put("music_disc_strad", "音乐唱片");
         NAMES.put("music_disc_strad.desc", "C418 - strad");
         NAMES.put("music_disc_tears", "音乐唱片");
@@ -2056,6 +2389,9 @@ public final class NameZh {
         NAMES.put("music_disc_ward", "音乐唱片");
         NAMES.put("music_disc_ward.desc", "C418 - ward");
         NAMES.put("mutton", "生羊肉");
+        NAMES.put("mutton_cooked", "熟羊肉");
+        NAMES.put("mutton_raw", "生羊肉");
+        NAMES.put("mycel", "菌丝");
         NAMES.put("mycelium", "菌丝体");
         NAMES.put("name_tag", "命名牌");
         NAMES.put("nautilus", "鹦鹉螺");
@@ -2067,13 +2403,17 @@ public final class NameZh {
         NAMES.put("nether_brick_stairs", "下界砖楼梯");
         NAMES.put("nether_brick_wall", "下界砖墙");
         NAMES.put("nether_bricks", "下界砖块");
+        NAMES.put("nether_fence", "地狱砖栅栏");
         NAMES.put("nether_gold_ore", "下界金矿石");
         NAMES.put("nether_portal", "下界传送门");
         NAMES.put("nether_quartz_ore", "下界石英矿石");
         NAMES.put("nether_sprouts", "下界苗");
+        NAMES.put("nether_stalk", "地狱疣");
+        NAMES.put("nether_stalk_seeds", "地狱疣");
         NAMES.put("nether_star", "下界之星");
         NAMES.put("nether_wart", "下界疣");
         NAMES.put("nether_wart_block", "下界疣块");
+        NAMES.put("netherbrick", "地狱砖块");
         NAMES.put("netherite_axe", "下界合金斧");
         NAMES.put("netherite_block", "下界合金块");
         NAMES.put("netherite_boots", "下界合金靴子");
@@ -2091,7 +2431,9 @@ public final class NameZh {
         NAMES.put("netherite_sword", "下界合金剑");
         NAMES.put("netherite_upgrade_smithing_template", "锻造模板");
         NAMES.put("netherite_upgrade_smithing_template.new", "下界合金升级");
+        NAMES.put("netherquartz", "下界石英");
         NAMES.put("netherrack", "下界岩");
+        NAMES.put("not_gate", "红石火把");
         NAMES.put("note", "音符");
         NAMES.put("note_block", "音符盒");
         NAMES.put("oak_boat", "橡木船");
@@ -2115,6 +2457,7 @@ public final class NameZh {
         NAMES.put("oak_wall_sign", "墙上的橡木告示牌");
         NAMES.put("oak_wood", "橡木");
         NAMES.put("observer", "侦测器");
+        NAMES.put("observer_back", "侦测器背面");
         NAMES.put("obsidian", "黑曜石");
         NAMES.put("ocean_explorer_map", "海洋探险家地图");
         NAMES.put("ocean_monument_map", "海底神殿地图");
@@ -2128,9 +2471,6 @@ public final class NameZh {
         NAMES.put("ominous_trial_key", "不祥试炼钥匙");
         NAMES.put("open_eyeblossom", "张开的眼眸花");
         NAMES.put("optifine", "OptiFine");
-    }
-
-    private static void load17() {
         NAMES.put("orange_banner", "橙色旗帜");
         NAMES.put("orange_bed", "橙色床");
         NAMES.put("orange_bundle", "橙色收纳袋");
@@ -2154,6 +2494,16 @@ public final class NameZh {
         NAMES.put("orange_wool", "橙色羊毛");
         NAMES.put("orange_wool_slab", "橙色羊毛台阶");
         NAMES.put("orange_wool_stairs", "橙色羊毛楼梯");
+        NAMES.put("ore_coal", "煤矿石");
+        NAMES.put("ore_diamond", "钻石矿石");
+        NAMES.put("ore_emerald", "绿宝石矿石");
+        NAMES.put("ore_gold", "金矿石");
+        NAMES.put("ore_iron", "铁矿石");
+        NAMES.put("ore_lapis", "青金石矿石");
+        NAMES.put("ore_redstone", "红石矿石");
+    }
+
+    private static void load20() {
         NAMES.put("oxeye_daisy", "滨菊");
         NAMES.put("oxidized_chiseled_copper", "氧化的雕纹铜块");
         NAMES.put("oxidized_copper", "氧化的铜块");
@@ -2170,12 +2520,14 @@ public final class NameZh {
         NAMES.put("oxidized_cut_copper_slab", "氧化的切制铜台阶");
         NAMES.put("oxidized_cut_copper_stairs", "氧化的切制铜楼梯");
         NAMES.put("oxidized_lightning_rod", "氧化的避雷针");
+        NAMES.put("ozelot", "豹猫");
         NAMES.put("packed_ice", "浮冰");
         NAMES.put("packed_ice_brick_slab", "浮冰砖台阶");
         NAMES.put("packed_ice_brick_stairs", "浮冰砖楼梯");
         NAMES.put("packed_ice_brick_wall", "浮冰砖墙");
         NAMES.put("packed_ice_bricks", "浮冰砖");
         NAMES.put("packed_mud", "泥坯");
+        NAMES.put("paeonia", "牡丹");
         NAMES.put("painting", "画");
         NAMES.put("pale_hanging_moss", "苍白垂须");
         NAMES.put("pale_moss_block", "苍白苔藓块");
@@ -2213,8 +2565,14 @@ public final class NameZh {
         NAMES.put("phantom", "幻翼");
         NAMES.put("phantom_membrane", "幻翼膜");
         NAMES.put("phantom_spawn_egg", "幻翼刷怪蛋");
+        NAMES.put("pickaxe_diamond", "钻石镐");
+        NAMES.put("pickaxe_gold", "金镐");
+        NAMES.put("pickaxe_iron", "铁镐");
+        NAMES.put("pickaxe_stone", "石镐");
+        NAMES.put("pickaxe_wood", "木镐");
         NAMES.put("pig", "猪");
         NAMES.put("pig_spawn_egg", "猪刷怪蛋");
+        NAMES.put("pig_zombie", "僵尸猪人");
         NAMES.put("piglin", "猪灵");
         NAMES.put("piglin_banner_pattern", "旗帜图案");
         NAMES.put("piglin_banner_pattern.desc", "猪鼻");
@@ -2250,10 +2608,12 @@ public final class NameZh {
         NAMES.put("pink_wool_slab", "粉红色羊毛台阶");
         NAMES.put("pink_wool_stairs", "粉红色羊毛楼梯");
         NAMES.put("piston", "活塞");
+        NAMES.put("piston_base", "活塞");
         NAMES.put("piston_head", "活塞头");
-    }
-
-    private static void load18() {
+        NAMES.put("piston_sticky_base", "粘性活塞");
+        NAMES.put("piston_stop_sticky", "粘性活塞");
+        NAMES.put("piston_top_normal", "活塞顶部");
+        NAMES.put("piston_top_sticky", "粘性活塞顶部");
         NAMES.put("pitcher_crop", "瓶子草植株");
         NAMES.put("pitcher_plant", "瓶子草");
         NAMES.put("pitcher_pod", "瓶子草荚果");
@@ -2264,6 +2624,9 @@ public final class NameZh {
         NAMES.put("player_wall_head", "墙上的玩家的头");
         NAMES.put("plenty_pottery_shard", "富饶纹样陶片");
         NAMES.put("plenty_pottery_sherd", "富饶纹样陶片");
+    }
+
+    private static void load21() {
         NAMES.put("podzol", "灰化土");
         NAMES.put("pointed_dripstone", "滴水石锥");
         NAMES.put("poisonous_potato", "毒马铃薯");
@@ -2337,8 +2700,12 @@ public final class NameZh {
         NAMES.put("popped_chorus_fruit", "爆裂紫颂果");
         NAMES.put("poppy", "虞美人");
         NAMES.put("porkchop", "生猪排");
+        NAMES.put("porkchop_cooked", "熟猪排");
+        NAMES.put("porkchop_raw", "生猪排");
         NAMES.put("portal", "传送门");
         NAMES.put("potato", "马铃薯");
+        NAMES.put("potato_baked", "烤马铃薯");
+        NAMES.put("potato_poisonous", "毒马铃薯");
         NAMES.put("potatoes", "马铃薯");
         NAMES.put("potent_sulfur", "烈性硫黄");
         NAMES.put("potion", "药水");
@@ -2374,15 +2741,15 @@ public final class NameZh {
         NAMES.put("potion_splash", "喷溅药水");
         NAMES.put("potted_acacia_sapling", "金合欢树苗盆栽");
         NAMES.put("potted_allium", "绒球葱盆栽");
-    }
-
-    private static void load19() {
         NAMES.put("potted_azalea_bush", "杜鹃花丛盆栽");
         NAMES.put("potted_azure_bluet", "蓝花美耳草盆栽");
         NAMES.put("potted_bamboo", "竹子盆栽");
         NAMES.put("potted_birch_sapling", "白桦树苗盆栽");
         NAMES.put("potted_blue_orchid", "兰花盆栽");
         NAMES.put("potted_brown_mushroom", "棕色蘑菇盆栽");
+    }
+
+    private static void load22() {
         NAMES.put("potted_cactus", "仙人掌盆栽");
         NAMES.put("potted_cherry_sapling", "樱花树苗盆栽");
         NAMES.put("potted_closed_eyeblossom", "闭合的眼眸花盆栽");
@@ -2422,11 +2789,16 @@ public final class NameZh {
         NAMES.put("powder_snow_bucket", "细雪桶");
         NAMES.put("powder_snow_cauldron", "装有细雪的炼药锅");
         NAMES.put("powered_rail", "动力铁轨");
+        NAMES.put("pressure_plate_stone", "石质压力板");
+        NAMES.put("pressure_plate_wood", "木质压力板");
+        NAMES.put("primed_tnt", "TNT方块");
         NAMES.put("prismarine", "海晶石");
         NAMES.put("prismarine_brick_slab", "海晶石砖台阶");
         NAMES.put("prismarine_brick_stairs", "海晶石砖楼梯");
         NAMES.put("prismarine_bricks", "海晶石砖");
         NAMES.put("prismarine_crystals", "海晶砂粒");
+        NAMES.put("prismarine_dark", "暗海晶石");
+        NAMES.put("prismarine_rough", "海晶石");
         NAMES.put("prismarine_shard", "海晶碎片");
         NAMES.put("prismarine_slab", "海晶石台阶");
         NAMES.put("prismarine_stairs", "海晶石楼梯");
@@ -2437,6 +2809,7 @@ public final class NameZh {
         NAMES.put("pufferfish_bucket", "河豚桶");
         NAMES.put("pufferfish_spawn_egg", "河豚刷怪蛋");
         NAMES.put("pumpkin", "南瓜");
+        NAMES.put("pumpkin_face", "南瓜脸");
         NAMES.put("pumpkin_pie", "南瓜派");
         NAMES.put("pumpkin_seeds", "南瓜种子");
         NAMES.put("pumpkin_stem", "南瓜茎");
@@ -2467,18 +2840,24 @@ public final class NameZh {
         NAMES.put("purpur_stairs", "紫珀楼梯");
         NAMES.put("quartz", "下界石英");
         NAMES.put("quartz_block", "石英块");
+        NAMES.put("quartz_block_chiseled", "錾制石英块");
+        NAMES.put("quartz_block_default", "石英块");
+        NAMES.put("quartz_block_lines", "竖纹石英块");
         NAMES.put("quartz_bricks", "石英砖");
         NAMES.put("quartz_pillar", "石英柱");
         NAMES.put("quartz_slab", "石英台阶");
         NAMES.put("quartz_stairs", "石英楼梯");
         NAMES.put("quiver", "箭袋");
         NAMES.put("rabbit", "兔子");
+        NAMES.put("rabbit_cooked", "熟兔肉");
         NAMES.put("rabbit_foot", "兔子脚");
         NAMES.put("rabbit_hide", "兔子皮");
+        NAMES.put("rabbit_raw", "生兔肉");
         NAMES.put("rabbit_spawn_egg", "兔子刷怪蛋");
         NAMES.put("rabbit_stew", "兔肉煲");
         NAMES.put("raid_omen", "袭击预兆");
         NAMES.put("rail", "铁轨");
+        NAMES.put("rail_corner", "铁轨转角");
         NAMES.put("raiser_armor_trim_smithing_template", "锻造模板");
         NAMES.put("raiser_armor_trim_smithing_template.new", "牧民盔甲纹饰");
         NAMES.put("random", "随机纹理");
@@ -2490,6 +2869,10 @@ public final class NameZh {
         NAMES.put("raw_gold_block", "粗金块");
         NAMES.put("raw_iron", "粗铁");
         NAMES.put("raw_iron_block", "粗铁块");
+        NAMES.put("record", "音乐唱片");
+    }
+
+    private static void load23() {
         NAMES.put("recovery_compass", "追溯指针");
         NAMES.put("red_banner", "红色旗帜");
         NAMES.put("red_bed", "红色床");
@@ -2497,9 +2880,6 @@ public final class NameZh {
         NAMES.put("red_candle", "红色蜡烛");
         NAMES.put("red_candle_cake", "插上红色蜡烛的蛋糕");
         NAMES.put("red_carpet", "红色地毯");
-    }
-
-    private static void load20() {
         NAMES.put("red_concrete", "红色混凝土");
         NAMES.put("red_concrete_powder", "红色混凝土粉末");
         NAMES.put("red_concrete_slab", "红色混凝土台阶");
@@ -2510,12 +2890,17 @@ public final class NameZh {
         NAMES.put("red_harness", "红色挽具");
         NAMES.put("red_mushroom", "红色蘑菇");
         NAMES.put("red_mushroom_block", "红色蘑菇方块");
+        NAMES.put("red_nether_brick", "红色地狱砖");
         NAMES.put("red_nether_brick_slab", "红色下界砖台阶");
         NAMES.put("red_nether_brick_stairs", "红色下界砖楼梯");
         NAMES.put("red_nether_brick_wall", "红色下界砖墙");
         NAMES.put("red_nether_bricks", "红色下界砖块");
         NAMES.put("red_poplar_leaves", "红色杨树树叶");
         NAMES.put("red_sand", "红沙");
+        NAMES.put("red_sand_stone", "红砂岩");
+        NAMES.put("red_sand_stone_chiseled", "錾制红砂岩");
+        NAMES.put("red_sand_stone_default", "红砂岩");
+        NAMES.put("red_sand_stone_smooth", "平滑红砂岩");
         NAMES.put("red_sandstone", "红砂岩");
         NAMES.put("red_sandstone_slab", "红砂岩台阶");
         NAMES.put("red_sandstone_stairs", "红砂岩楼梯");
@@ -2531,14 +2916,24 @@ public final class NameZh {
         NAMES.put("red_wool_stairs", "红色羊毛楼梯");
         NAMES.put("redstone", "红石粉");
         NAMES.put("redstone_block", "红石块");
+        NAMES.put("redstone_dust", "红石粉");
+        NAMES.put("redstone_dust_cross", "红石粉(十字)");
+        NAMES.put("redstone_dust_dot", "红石粉(点)");
+        NAMES.put("redstone_dust_line", "红石粉(线)");
+        NAMES.put("redstone_dust_line0", "红石粉(线0)");
+        NAMES.put("redstone_dust_line1", "红石粉(线1)");
         NAMES.put("redstone_lamp", "红石灯");
+        NAMES.put("redstone_light", "红石灯");
         NAMES.put("redstone_ore", "红石矿石");
         NAMES.put("redstone_torch", "红石火把");
         NAMES.put("redstone_wall_torch", "墙上的红石火把");
         NAMES.put("redstone_wire", "红石线");
+        NAMES.put("reeds", "甘蔗");
         NAMES.put("reinforced_deepslate", "强化深板岩");
         NAMES.put("repeater", "红石中继器");
+        NAMES.put("repeater_off copy", "中继器");
         NAMES.put("repeating_command_block", "循环型命令方块");
+        NAMES.put("repeating_command_block_conditional", "循环型条件命令方块");
         NAMES.put("resin_block", "树脂块");
         NAMES.put("resin_brick", "树脂砖");
         NAMES.put("resin_brick_slab", "树脂砖台阶");
@@ -2558,10 +2953,22 @@ public final class NameZh {
         NAMES.put("salmon_bucket", "鲑鱼桶");
         NAMES.put("salmon_spawn_egg", "鲑鱼刷怪蛋");
         NAMES.put("sand", "沙子");
+        NAMES.put("sand_default", "沙子");
+        NAMES.put("sand_red", "红沙");
+        NAMES.put("sand_stone", "砂岩");
+        NAMES.put("sand_stone_chiseled", "錾制砂岩");
+        NAMES.put("sand_stone_default", "砂岩");
+        NAMES.put("sand_stone_smooth", "平滑砂岩");
         NAMES.put("sandstone", "砂岩");
         NAMES.put("sandstone_slab", "砂岩台阶");
         NAMES.put("sandstone_stairs", "砂岩楼梯");
         NAMES.put("sandstone_wall", "砂岩墙");
+        NAMES.put("sapling_acacia", "金合欢树苗");
+        NAMES.put("sapling_big_oak", "深色橡树树苗");
+        NAMES.put("sapling_birch", "白桦树苗");
+        NAMES.put("sapling_jungle", "丛林树苗");
+        NAMES.put("sapling_oak", "橡树树苗");
+        NAMES.put("sapling_spruce", "云杉树苗");
         NAMES.put("savanna_village_map", "热带草原村庄地图");
         NAMES.put("scaffolding", "脚手架");
         NAMES.put("scrape_pottery_sherd", "刮削纹样陶片");
@@ -2577,12 +2984,18 @@ public final class NameZh {
         NAMES.put("sea_lantern", "海晶灯");
         NAMES.put("sea_pickle", "海泡菜");
         NAMES.put("seagrass", "海草");
+        NAMES.put("seeds", "小麦种子");
+        NAMES.put("seeds_melon", "西瓜种子");
+        NAMES.put("seeds_pumpkin", "南瓜种子");
         NAMES.put("sentry_armor_trim_smithing_template", "锻造模板");
         NAMES.put("sentry_armor_trim_smithing_template.new", "哨兵盔甲纹饰");
         NAMES.put("set_spawn", "已设置重生点");
         NAMES.put("shaper_armor_trim_smithing_template", "锻造模板");
         NAMES.put("shaper_armor_trim_smithing_template.new", "塑造盔甲纹饰");
         NAMES.put("sheaf_pottery_shard", "麦捆纹样陶片");
+    }
+
+    private static void load24() {
         NAMES.put("sheaf_pottery_sherd", "麦捆纹样陶片");
         NAMES.put("shears", "剪刀");
         NAMES.put("sheep", "绵羊");
@@ -2605,24 +3018,59 @@ public final class NameZh {
         NAMES.put("shield.pink", "粉红色盾牌");
         NAMES.put("shield.purple", "紫色盾牌");
         NAMES.put("shield.red", "红色盾牌");
+        NAMES.put("shield.silver", "淡灰色盾牌");
         NAMES.put("shield.white", "白色盾牌");
         NAMES.put("shield.yellow", "黄色盾牌");
         NAMES.put("short_dry_grass", "矮枯草丛");
         NAMES.put("short_grass", "矮草丛");
+        NAMES.put("shovel_diamond", "钻石锹");
+        NAMES.put("shovel_gold", "金锹");
+        NAMES.put("shovel_iron", "铁锹");
+        NAMES.put("shovel_stone", "石锹");
+        NAMES.put("shovel_wood", "木锹");
         NAMES.put("shriek", "尖啸");
         NAMES.put("shroomlight", "菌光体");
         NAMES.put("shulker", "潜影贝");
         NAMES.put("shulker_box", "潜影盒");
+        NAMES.put("shulker_box_black", "黑色潜影盒");
+        NAMES.put("shulker_box_blue", "蓝色潜影盒");
+        NAMES.put("shulker_box_brown", "棕色潜影盒");
+        NAMES.put("shulker_box_cyan", "青色潜影盒");
+        NAMES.put("shulker_box_gray", "灰色潜影盒");
+        NAMES.put("shulker_box_green", "绿色潜影盒");
+        NAMES.put("shulker_box_light_blue", "淡蓝色潜影盒");
+        NAMES.put("shulker_box_lime", "黄绿色潜影盒");
+        NAMES.put("shulker_box_magenta", "品红色潜影盒");
+        NAMES.put("shulker_box_orange", "橙色潜影盒");
+        NAMES.put("shulker_box_pink", "粉红色潜影盒");
+        NAMES.put("shulker_box_purple", "紫色潜影盒");
+        NAMES.put("shulker_box_red", "红色潜影盒");
+        NAMES.put("shulker_box_silver", "淡灰色潜影盒");
+        NAMES.put("shulker_box_white", "白色潜影盒");
+        NAMES.put("shulker_box_yellow", "黄色潜影盒");
         NAMES.put("shulker_bullet", "潜影弹");
         NAMES.put("shulker_shell", "潜影壳");
         NAMES.put("shulker_spawn_egg", "潜影贝刷怪蛋");
+        NAMES.put("shulker_top_black", "黑色潜影盒");
+        NAMES.put("shulker_top_blue", "蓝色潜影盒");
+        NAMES.put("shulker_top_brown", "棕色潜影盒");
+        NAMES.put("shulker_top_cyan", "青色潜影盒");
+        NAMES.put("shulker_top_gray", "灰色潜影盒");
+        NAMES.put("shulker_top_green", "绿色潜影盒");
+        NAMES.put("shulker_top_light_blue", "淡蓝色潜影盒");
+        NAMES.put("shulker_top_light_gray", "淡灰色潜影盒");
+        NAMES.put("shulker_top_lime", "黄绿色潜影盒");
+        NAMES.put("shulker_top_magenta", "品红色潜影盒");
+        NAMES.put("shulker_top_orange", "橙色潜影盒");
+        NAMES.put("shulker_top_pink", "粉红色潜影盒");
+        NAMES.put("shulker_top_purple", "紫色潜影盒");
+        NAMES.put("shulker_top_red", "红色潜影盒");
+        NAMES.put("shulker_top_white", "白色潜影盒");
+        NAMES.put("shulker_top_yellow", "黄色潜影盒");
         NAMES.put("sign", "告示牌");
         NAMES.put("signs", "告示牌");
         NAMES.put("silence_armor_trim_smithing_template", "锻造模板");
         NAMES.put("silence_armor_trim_smithing_template.new", "幽静盔甲纹饰");
-    }
-
-    private static void load21() {
         NAMES.put("silverfish", "蠹虫");
         NAMES.put("silverfish_spawn_egg", "蠹虫刷怪蛋");
         NAMES.put("skeleton", "骷髅");
@@ -2631,6 +3079,13 @@ public final class NameZh {
         NAMES.put("skeleton_skull", "骷髅头颅");
         NAMES.put("skeleton_spawn_egg", "骷髅刷怪蛋");
         NAMES.put("skeleton_wall_skull", "墙上的骷髅头颅");
+        NAMES.put("skull.char", "头");
+        NAMES.put("skull.creeper", "爬行者的头");
+        NAMES.put("skull.dragon", "龙首");
+        NAMES.put("skull.player", "%s的头");
+        NAMES.put("skull.skeleton", "骷髅头颅");
+        NAMES.put("skull.wither", "凋灵骷髅头颅");
+        NAMES.put("skull.zombie", "僵尸的头");
         NAMES.put("skull_banner_pattern", "旗帜图案");
         NAMES.put("skull_banner_pattern.desc", "头颅盾徽");
         NAMES.put("skull_banner_pattern.new", "头颅盾徽旗帜图案");
@@ -2641,6 +3096,7 @@ public final class NameZh {
         NAMES.put("slime_ball", "黏液球");
         NAMES.put("slime_block", "黏液块");
         NAMES.put("slime_spawn_egg", "史莱姆刷怪蛋");
+        NAMES.put("slimeball", "粘液球");
         NAMES.put("small_amethyst_bud", "小型紫晶芽");
         NAMES.put("small_dripleaf", "小型垂滴叶");
         NAMES.put("small_fireball", "小火球");
@@ -2660,6 +3116,9 @@ public final class NameZh {
         NAMES.put("smithing_template.netherite_upgrade.ingredients", "下界合金锭");
         NAMES.put("smithing_template.upgrade", "已有升级：");
         NAMES.put("smoke", "烟");
+    }
+
+    private static void load25() {
         NAMES.put("smoker", "烟熏炉");
         NAMES.put("smooth_basalt", "平滑玄武岩");
         NAMES.put("smooth_quartz", "平滑石英块");
@@ -2689,6 +3148,7 @@ public final class NameZh {
         NAMES.put("snow_bricks", "雪砖");
         NAMES.put("snow_golem", "雪傀儡");
         NAMES.put("snow_golem_spawn_egg", "雪傀儡刷怪蛋");
+        NAMES.put("snow_man", "雪傀儡");
         NAMES.put("snowball", "雪球");
         NAMES.put("snowflake", "雪花");
         NAMES.put("snowman", "雪傀儡");
@@ -2708,6 +3168,7 @@ public final class NameZh {
         NAMES.put("spawner.desc1", "用刷怪蛋交互时：");
         NAMES.put("spawner.desc2", "设置生物种类");
         NAMES.put("spawner_minecart", "刷怪笼矿车");
+        NAMES.put("speckled_melon", "闪烁的西瓜");
         NAMES.put("spectral_arrow", "光灵箭");
         NAMES.put("spider", "蜘蛛");
         NAMES.put("spider_eye", "蜘蛛眼");
@@ -2743,11 +3204,10 @@ public final class NameZh {
         NAMES.put("splash_potion.effect.water_breathing", "喷溅型水肺药水");
         NAMES.put("splash_potion.effect.weakness", "喷溅型虚弱药水");
         NAMES.put("splash_potion.effect.weaving", "喷溅型盘丝药水");
-    }
-
-    private static void load22() {
         NAMES.put("splash_potion.effect.wind_charged", "喷溅型蓄风药水");
         NAMES.put("sponge", "海绵");
+        NAMES.put("sponge_dry", "海绵");
+        NAMES.put("sponge_wet", "湿海绵");
         NAMES.put("spore_blossom", "孢子花");
         NAMES.put("spore_blossom_air", "孢子花");
         NAMES.put("spruce_boat", "云杉木船");
@@ -2773,24 +3233,80 @@ public final class NameZh {
         NAMES.put("spyglass", "望远镜");
         NAMES.put("squid", "鱿鱼");
         NAMES.put("squid_spawn_egg", "鱿鱼刷怪蛋");
+        NAMES.put("stained_glass", "染色玻璃");
+        NAMES.put("stained_glass_black", "黑色染色玻璃");
+        NAMES.put("stained_glass_blue", "蓝色染色玻璃");
+        NAMES.put("stained_glass_brown", "棕色染色玻璃");
+        NAMES.put("stained_glass_cyan", "青色染色玻璃");
+        NAMES.put("stained_glass_gray", "灰色染色玻璃");
+    }
+
+    private static void load26() {
+        NAMES.put("stained_glass_green", "绿色染色玻璃");
+        NAMES.put("stained_glass_light_blue", "淡蓝色染色玻璃");
+        NAMES.put("stained_glass_lime", "黄绿色染色玻璃");
+        NAMES.put("stained_glass_magenta", "品红色染色玻璃");
+        NAMES.put("stained_glass_orange", "橙色染色玻璃");
+        NAMES.put("stained_glass_pink", "粉红色染色玻璃");
+        NAMES.put("stained_glass_purple", "紫色染色玻璃");
+        NAMES.put("stained_glass_red", "红色染色玻璃");
+        NAMES.put("stained_glass_silver", "淡灰色染色玻璃");
+        NAMES.put("stained_glass_white", "白色染色玻璃");
+        NAMES.put("stained_glass_yellow", "黄色染色玻璃");
+        NAMES.put("stairs_brick", "砖楼梯");
+        NAMES.put("stairs_nether_brick", "地狱砖楼梯");
+        NAMES.put("stairs_purpur", "紫珀楼梯");
+        NAMES.put("stairs_quartz", "石英楼梯");
+        NAMES.put("stairs_red_sand_stone", "红砂岩楼梯");
+        NAMES.put("stairs_sand_stone", "砂岩楼梯");
+        NAMES.put("stairs_stone", "圆石楼梯");
+        NAMES.put("stairs_stone_brick_smooth", "石砖楼梯");
+        NAMES.put("stairs_wood", "橡木楼梯");
+        NAMES.put("stairs_wood_acacia", "金合欢木楼梯");
+        NAMES.put("stairs_wood_birch", "桦木楼梯");
+        NAMES.put("stairs_wood_dark_oak", "深色橡木楼梯");
+        NAMES.put("stairs_wood_jungle", "丛林木楼梯");
+        NAMES.put("stairs_wood_spruce", "云杉木楼梯");
         NAMES.put("steve", "史蒂夫");
         NAMES.put("stick", "木棍");
         NAMES.put("sticky_piston", "黏性活塞");
         NAMES.put("stone", "石头");
+        NAMES.put("stone_andesite", "安山岩");
+        NAMES.put("stone_andesite_smooth", "磨制安山岩");
         NAMES.put("stone_axe", "石斧");
         NAMES.put("stone_brick_slab", "石砖台阶");
         NAMES.put("stone_brick_stairs", "石砖楼梯");
         NAMES.put("stone_brick_wall", "石砖墙");
         NAMES.put("stone_bricks", "石砖");
         NAMES.put("stone_button", "石头按钮");
+        NAMES.put("stone_diorite", "闪长岩");
+        NAMES.put("stone_diorite_smooth", "磨制闪长岩");
+        NAMES.put("stone_granite", "花岗岩");
+        NAMES.put("stone_granite_smooth", "磨制花岗岩");
         NAMES.put("stone_hoe", "石锄");
+        NAMES.put("stone_moss", "苔石");
         NAMES.put("stone_pickaxe", "石镐");
         NAMES.put("stone_pressure_plate", "石头压力板");
         NAMES.put("stone_shovel", "石锹");
         NAMES.put("stone_slab", "石头台阶");
+        NAMES.put("stone_slab2_red_sandstone", "红砂岩台阶");
+        NAMES.put("stone_slab_brick", "砖台阶");
+        NAMES.put("stone_slab_cobble", "圆石台阶");
+        NAMES.put("stone_slab_nether_brick", "地狱砖台阶");
+        NAMES.put("stone_slab_quartz", "石英台阶");
+        NAMES.put("stone_slab_sand", "砂岩台阶");
+        NAMES.put("stone_slab_smooth_stone_brick", "石砖台阶");
+        NAMES.put("stone_slab_stone", "石台阶");
+        NAMES.put("stone_slab_wood", "木台阶");
         NAMES.put("stone_spear", "石矛");
         NAMES.put("stone_stairs", "石头楼梯");
         NAMES.put("stone_sword", "石剑");
+        NAMES.put("stonebrick", "圆石");
+        NAMES.put("stonebricksmooth", "石砖");
+        NAMES.put("stonebricksmooth_chiseled", "錾制石砖");
+        NAMES.put("stonebricksmooth_cracked", "裂石砖");
+        NAMES.put("stonebricksmooth_default", "石砖");
+        NAMES.put("stonebricksmooth_mossy", "苔石砖");
         NAMES.put("stonecutter", "切石机");
         NAMES.put("straw_bed", "麦秆床");
         NAMES.put("stray", "流浪者");
@@ -2824,6 +3340,10 @@ public final class NameZh {
         NAMES.put("stripped_warped_hyphae", "去皮诡异菌核");
         NAMES.put("stripped_warped_stem", "去皮诡异菌柄");
         NAMES.put("structure_block", "结构方块");
+        NAMES.put("structure_block_corner", "结构方块(角落)");
+        NAMES.put("structure_block_data", "结构方块(数据)");
+        NAMES.put("structure_block_load", "结构方块(加载)");
+        NAMES.put("structure_block_save", "结构方块(保存)");
         NAMES.put("structure_void", "结构空位");
         NAMES.put("sugar", "糖");
         NAMES.put("sugar_cane", "甘蔗");
@@ -2841,6 +3361,10 @@ public final class NameZh {
         NAMES.put("sulfur_spike", "硫黄尖锥");
         NAMES.put("sulfur_stairs", "硫黄楼梯");
         NAMES.put("sulfur_wall", "硫黄墙");
+        NAMES.put("sulphur", "火药");
+    }
+
+    private static void load27() {
         NAMES.put("sunflower", "向日葵");
         NAMES.put("suspended", "悬浮");
         NAMES.put("suspicious_gravel", "可疑的沙砾");
@@ -2851,6 +3375,11 @@ public final class NameZh {
         NAMES.put("sweep_attack", "横扫");
         NAMES.put("sweet_berries", "甜浆果");
         NAMES.put("sweet_berry_bush", "甜浆果丛");
+        NAMES.put("sword_diamond", "钻石剑");
+        NAMES.put("sword_gold", "金剑");
+        NAMES.put("sword_iron", "铁剑");
+        NAMES.put("sword_stone", "石剑");
+        NAMES.put("sword_wood", "木剑");
         NAMES.put("tadpole", "蝌蚪");
         NAMES.put("tadpole_bucket", "蝌蚪桶");
         NAMES.put("tadpole_spawn_egg", "蝌蚪刷怪蛋");
@@ -2858,17 +3387,37 @@ public final class NameZh {
         NAMES.put("tall_dry_grass", "高枯草丛");
         NAMES.put("tall_grass", "高草丛");
         NAMES.put("tall_seagrass", "高海草");
+        NAMES.put("tallgrass", "草");
+        NAMES.put("tallgrass_fern", "蕨");
+        NAMES.put("tallgrass_grass", "草");
+        NAMES.put("tallgrass_shrub", "灌木");
         NAMES.put("target", "标靶");
         NAMES.put("terracotta", "陶瓦");
         NAMES.put("test_block", "测试方块");
         NAMES.put("test_instance_block", "测试实例方块");
         NAMES.put("text_display", "文本展示实体");
+        NAMES.put("thin_glass", "玻璃板");
+        NAMES.put("thin_stained_glass", "染色玻璃板");
+        NAMES.put("thin_stained_glass_black", "黑色染色玻璃板");
+        NAMES.put("thin_stained_glass_blue", "蓝色染色玻璃板");
+        NAMES.put("thin_stained_glass_brown", "棕色染色玻璃板");
+        NAMES.put("thin_stained_glass_cyan", "青色染色玻璃板");
+        NAMES.put("thin_stained_glass_gray", "灰色染色玻璃板");
+        NAMES.put("thin_stained_glass_green", "绿色染色玻璃板");
+        NAMES.put("thin_stained_glass_light_blue", "淡蓝色染色玻璃板");
+        NAMES.put("thin_stained_glass_lime", "黄绿色染色玻璃板");
+        NAMES.put("thin_stained_glass_magenta", "品红色染色玻璃板");
+        NAMES.put("thin_stained_glass_orange", "橙色染色玻璃板");
+        NAMES.put("thin_stained_glass_pink", "粉红色染色玻璃板");
+        NAMES.put("thin_stained_glass_purple", "紫色染色玻璃板");
+        NAMES.put("thin_stained_glass_red", "红色染色玻璃板");
+        NAMES.put("thin_stained_glass_silver", "淡灰色染色玻璃板");
+        NAMES.put("thin_stained_glass_white", "白色染色玻璃板");
+        NAMES.put("thin_stained_glass_yellow", "黄色染色玻璃板");
+        NAMES.put("thrown_potion", "药水");
         NAMES.put("tide_armor_trim_smithing_template", "锻造模板");
         NAMES.put("tide_armor_trim_smithing_template.new", "潮汐盔甲纹饰");
         NAMES.put("tinted_glass", "遮光玻璃");
-    }
-
-    private static void load23() {
         NAMES.put("tipped_arrow", "药箭");
         NAMES.put("tipped_arrow.effect.awkward", "药箭");
         NAMES.put("tipped_arrow.effect.empty", "不可合成的药箭");
@@ -2911,6 +3460,7 @@ public final class NameZh {
         NAMES.put("trader_llama", "行商羊驼");
         NAMES.put("trader_llama_spawn_egg", "行商羊驼刷怪蛋");
         NAMES.put("trail", "轨迹");
+        NAMES.put("trapdoor", "活板门");
         NAMES.put("trapped_chest", "陷阱箱");
         NAMES.put("trial_explorer_map", "试炼探险家地图");
         NAMES.put("trial_key", "试炼钥匙");
@@ -2918,6 +3468,8 @@ public final class NameZh {
         NAMES.put("trial_spawner", "试炼刷怪笼");
         NAMES.put("trial_spawner_detection", "试炼刷怪检测");
         NAMES.put("trident", "三叉戟");
+        NAMES.put("trip_wire", "绊线");
+        NAMES.put("trip_wire_source", "绊线钩");
         NAMES.put("tripwire", "绊线");
         NAMES.put("tripwire_hook", "绊线钩");
         NAMES.put("tropical_fish", "热带鱼");
@@ -2933,6 +3485,9 @@ public final class NameZh {
         NAMES.put("tropical_fish.predefined.17", "马鲅");
         NAMES.put("tropical_fish.predefined.18", "白条双锯鱼");
         NAMES.put("tropical_fish.predefined.19", "鳞鲀");
+    }
+
+    private static void load28() {
         NAMES.put("tropical_fish.predefined.2", "蓝刺尾鲷");
         NAMES.put("tropical_fish.predefined.20", "高鳍鹦嘴鱼");
         NAMES.put("tropical_fish.predefined.21", "黄刺尾鲷");
@@ -2989,9 +3544,6 @@ public final class NameZh {
         NAMES.put("villager.cartographer", "制图师");
         NAMES.put("villager.cleric", "牧师");
         NAMES.put("villager.farmer", "农民");
-    }
-
-    private static void load24() {
         NAMES.put("villager.fisherman", "渔夫");
         NAMES.put("villager.fletcher", "制箭师");
         NAMES.put("villager.leatherworker", "皮匠");
@@ -3002,7 +3554,9 @@ public final class NameZh {
         NAMES.put("villager.shepherd", "牧羊人");
         NAMES.put("villager.toolsmith", "工具匠");
         NAMES.put("villager.weaponsmith", "武器匠");
+        NAMES.put("villager_golem", "铁傀儡");
         NAMES.put("villager_spawn_egg", "村民刷怪蛋");
+        NAMES.put("vindication_illager", "卫道士");
         NAMES.put("vindicator", "卫道士");
         NAMES.put("vindicator_spawn_egg", "卫道士刷怪蛋");
         NAMES.put("vine", "藤蔓");
@@ -3039,6 +3593,9 @@ public final class NameZh {
         NAMES.put("water", "水");
         NAMES.put("water_bucket", "水桶");
         NAMES.put("water_cauldron", "装有水的炼药锅");
+        NAMES.put("water_flow", "水(流动)");
+        NAMES.put("water_still", "水(静止)");
+        NAMES.put("waterlily", "睡莲");
         NAMES.put("wax_off", "脱蜡");
         NAMES.put("wax_on", "打蜡");
         NAMES.put("waxed_chiseled_copper", "涂蜡的雕纹铜块");
@@ -3051,6 +3608,9 @@ public final class NameZh {
         NAMES.put("waxed_copper_golem_statue", "涂蜡的铜傀儡像");
         NAMES.put("waxed_copper_grate", "涂蜡的铜格栅");
         NAMES.put("waxed_copper_lantern", "涂蜡的铜灯笼");
+    }
+
+    private static void load29() {
         NAMES.put("waxed_copper_trapdoor", "涂蜡的铜活板门");
         NAMES.put("waxed_cut_copper", "涂蜡的切制铜块");
         NAMES.put("waxed_cut_copper_slab", "涂蜡的切制铜台阶");
@@ -3112,17 +3672,17 @@ public final class NameZh {
         NAMES.put("weathered_copper_door", "锈蚀的铜门");
         NAMES.put("weathered_copper_golem_statue", "锈蚀的铜傀儡像");
         NAMES.put("weathered_copper_grate", "锈蚀的铜格栅");
-    }
-
-    private static void load25() {
         NAMES.put("weathered_copper_lantern", "锈蚀的铜灯笼");
         NAMES.put("weathered_copper_trapdoor", "锈蚀的铜活板门");
         NAMES.put("weathered_cut_copper", "锈蚀的切制铜块");
         NAMES.put("weathered_cut_copper_slab", "锈蚀的切制铜台阶");
         NAMES.put("weathered_cut_copper_stairs", "锈蚀的切制铜楼梯");
         NAMES.put("weathered_lightning_rod", "锈蚀的避雷针");
+        NAMES.put("web", "蜘蛛网");
         NAMES.put("weeping_vines", "垂泪藤");
         NAMES.put("weeping_vines_plant", "垂泪藤植株");
+        NAMES.put("weighted_plate_heavy", "测重压力板（重质）");
+        NAMES.put("weighted_plate_light", "测重压力板（轻质）");
         NAMES.put("wet_sponge", "湿海绵");
         NAMES.put("wheat", "小麦植株");
         NAMES.put("wheat_seeds", "小麦种子");
@@ -3144,6 +3704,7 @@ public final class NameZh {
         NAMES.put("white_shulker_box", "白色潜影盒");
         NAMES.put("white_stained_glass", "白色染色玻璃");
         NAMES.put("white_stained_glass_pane", "白色染色玻璃板");
+        NAMES.put("white_stone", "末地石");
         NAMES.put("white_terracotta", "白色陶瓦");
         NAMES.put("white_tulip", "白色郁金香");
         NAMES.put("white_wool", "白色羊毛");
@@ -3157,6 +3718,7 @@ public final class NameZh {
         NAMES.put("witch", "女巫");
         NAMES.put("witch_spawn_egg", "女巫刷怪蛋");
         NAMES.put("wither", "凋灵");
+        NAMES.put("wither_boss", "凋灵");
         NAMES.put("wither_rose", "凋灵玫瑰");
         NAMES.put("wither_skeleton", "凋灵骷髅");
         NAMES.put("wither_skeleton_skull", "凋灵骷髅头颅");
@@ -3167,6 +3729,23 @@ public final class NameZh {
         NAMES.put("wolf", "狼");
         NAMES.put("wolf_armor", "狼铠");
         NAMES.put("wolf_spawn_egg", "狼刷怪蛋");
+        NAMES.put("wood", "木板");
+        NAMES.put("wood_acacia", "金合欢木板");
+    }
+
+    private static void load30() {
+        NAMES.put("wood_big_oak", "深色橡木木板");
+        NAMES.put("wood_birch", "白桦木板");
+        NAMES.put("wood_jungle", "丛林木板");
+        NAMES.put("wood_oak", "橡木木板");
+        NAMES.put("wood_slab", "木台阶");
+        NAMES.put("wood_slab_acacia", "金合欢木台阶");
+        NAMES.put("wood_slab_big_oak", "深色橡木台阶");
+        NAMES.put("wood_slab_birch", "桦木台阶");
+        NAMES.put("wood_slab_jungle", "丛林木台阶");
+        NAMES.put("wood_slab_oak", "橡木台阶");
+        NAMES.put("wood_slab_spruce", "云杉木台阶");
+        NAMES.put("wood_spruce", "云杉木板");
         NAMES.put("wooden_axe", "木斧");
         NAMES.put("wooden_hoe", "木锄");
         NAMES.put("wooden_pickaxe", "木镐");
@@ -3175,9 +3754,45 @@ public final class NameZh {
         NAMES.put("wooden_sword", "木剑");
         NAMES.put("woodland_explorer_map", "林地探险家地图");
         NAMES.put("woodland_mansion_map", "林地府邸地图");
+        NAMES.put("wool_carpet", "地毯");
+        NAMES.put("wool_carpet_black", "黑色地毯");
+        NAMES.put("wool_carpet_blue", "蓝色地毯");
+        NAMES.put("wool_carpet_brown", "棕色地毯");
+        NAMES.put("wool_carpet_cyan", "青色地毯");
+        NAMES.put("wool_carpet_gray", "灰色地毯");
+        NAMES.put("wool_carpet_green", "绿色地毯");
+        NAMES.put("wool_carpet_light_blue", "淡蓝色地毯");
+        NAMES.put("wool_carpet_lime", "黄绿色地毯");
+        NAMES.put("wool_carpet_magenta", "品红色地毯");
+        NAMES.put("wool_carpet_orange", "橙色地毯");
+        NAMES.put("wool_carpet_pink", "粉红色地毯");
+        NAMES.put("wool_carpet_purple", "紫色地毯");
+        NAMES.put("wool_carpet_red", "红色地毯");
+        NAMES.put("wool_carpet_silver", "淡灰色地毯");
+        NAMES.put("wool_carpet_white", "白色地毯");
+        NAMES.put("wool_carpet_yellow", "黄色地毯");
+        NAMES.put("wool_colored_black", "黑色羊毛");
+        NAMES.put("wool_colored_blue", "蓝色羊毛");
+        NAMES.put("wool_colored_brown", "棕色羊毛");
+        NAMES.put("wool_colored_cyan", "青色羊毛");
+        NAMES.put("wool_colored_gray", "灰色羊毛");
+        NAMES.put("wool_colored_green", "绿色羊毛");
+        NAMES.put("wool_colored_light_blue", "淡蓝色羊毛");
+        NAMES.put("wool_colored_lime", "黄绿色羊毛");
+        NAMES.put("wool_colored_magenta", "品红色羊毛");
+        NAMES.put("wool_colored_orange", "橙色羊毛");
+        NAMES.put("wool_colored_pink", "粉红色羊毛");
+        NAMES.put("wool_colored_purple", "紫色羊毛");
+        NAMES.put("wool_colored_red", "红色羊毛");
+        NAMES.put("wool_colored_silver", "淡灰色羊毛");
+        NAMES.put("wool_colored_white", "白色羊毛");
+        NAMES.put("wool_colored_yellow", "黄色羊毛");
+        NAMES.put("workbench", "工作台");
         NAMES.put("world0", "主世界");
         NAMES.put("writable_book", "书与笔");
+        NAMES.put("writing_book", "书与笔");
         NAMES.put("written_book", "成书");
+        NAMES.put("xporb", "经验球");
         NAMES.put("yellow_banner", "黄色旗帜");
         NAMES.put("yellow_bed", "黄色床");
         NAMES.put("yellow_bundle", "黄色收纳袋");
@@ -3189,6 +3804,7 @@ public final class NameZh {
         NAMES.put("yellow_concrete_slab", "黄色混凝土台阶");
         NAMES.put("yellow_concrete_stairs", "黄色混凝土楼梯");
         NAMES.put("yellow_cushion", "黄色坐垫");
+        NAMES.put("yellow_dust", "荧石粉");
         NAMES.put("yellow_dye", "黄色染料");
         NAMES.put("yellow_glazed_terracotta", "黄色带釉陶瓦");
         NAMES.put("yellow_harness", "黄色挽具");
@@ -3217,20 +3833,6 @@ public final class NameZh {
         NAMES.put("zombified_piglin_spawn_egg", "僵尸猪灵刷怪蛋");
     }
 
-    private static void loadExtra() {
-        NAMES.put("mushroom_block_inside", "蘑菇方块内部");
-        NAMES.put("piston_stop_sticky", "粘性活塞");
-        NAMES.put("piston_top_sticky", "粘性活塞顶部");
-        NAMES.put("rail_corner", "铁轨转角");
-        NAMES.put("redstone_dust_cross", "红石粉(十字)");
-        NAMES.put("redstone_dust_line", "红石粉(线)");
-        NAMES.put("redstone_dust_line0", "红石粉(线0)");
-        NAMES.put("redstone_dust_line1", "红石粉(线1)");
-        NAMES.put("repeater_off copy", "中继器");
-        NAMES.put("water_flow", "水(流动)");
-        NAMES.put("water_still", "水(静止)");
-    }
-
     public static String of(String id) {
         if (id == null) return null;
         String v = NAMES.get(id);
@@ -3243,8 +3845,30 @@ public final class NameZh {
         if (id.endsWith("Backup")) return of(id.substring(0, id.length() - 6));
         if (id.endsWith("OLD")) return of(id.substring(0, id.length() - 3));
         if (id.endsWith("_opaque")) return of(id.substring(0, id.length() - 7));
+        if (id.contains("_silver")) {
+            String zh = of(id.replace("_silver", "_light_gray"));
+            if (zh != null) return zh;
+        }
         if (id.endsWith("_vertical") || id.endsWith("_horizontal")) {
             return of(id.substring(0, id.lastIndexOf('_')));
+        }
+        if (id.matches("door_.*_(upper|lower)")) {
+            String wood = id.substring(5, id.lastIndexOf('_'));
+            if ("wood".equals(wood)) wood = "oak";
+            String zh = of(wood + "_door");
+            if (zh != null) return zh;
+        }
+        if (id.startsWith("double_plant_")) {
+            String zh = of(id.substring(13));
+            if (zh != null) return zh;
+        }
+        if (id.startsWith("glazed_terracotta_")) {
+            String zh = of(id.substring(18) + "_glazed_terracotta");
+            if (zh != null) return zh;
+        }
+        if (id.matches(".*_stage_\\d+")) {
+            String zh = of(id.replaceAll("_stage_\\d+$", ""));
+            if (zh != null) return zh;
         }
         if (id.matches("effect_\\d+")) return "效果粒子";
         if (id.matches("generic_\\d+")) return "通用粒子";
@@ -3258,6 +3882,8 @@ public final class NameZh {
         if (id.matches("destroy_stage_\\d+")) return "方块破坏";
         if (id.matches("bed_(head|feet)")) return "床";
         if (id.matches("fire(_layer)?_\\d+")) return "火";
+        if (id.startsWith("anvil_top_damaged")) return "损坏的铁砧";
+        if (id.startsWith("frosted_ice")) return "霜冰";
         if (id.startsWith("crossbow")) return "弩";
         if (id.startsWith("empty_armor_slot")) return "空盔甲位";
         if (id.startsWith("fishing_rod")) return "鱼竿";
