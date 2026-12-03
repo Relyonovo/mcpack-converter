@@ -234,6 +234,8 @@ public final class PackConverter {
         boolean replaceVex = srcMajor < 13 && dstMajor >= 13;
         boolean replaceVillager = srcMajor < 18 && dstMajor >= 18;
         boolean replaceBat = srcMajor < 34 && dstMajor >= 34;
+        boolean replaceVexCharging = srcMajor < 13 && dstMajor >= 13;
+        boolean replaceConduit = srcMajor < 7 && dstMajor >= 7;
         // 箱子 UV 重排已停用：实测 1.8.9 与 1.13.2 的官方箱子纹理完全相同，不需要重排，
         // 套用映射表反而会把正确纹理搞乱。保留代码，等有确切的旧版数据再启用。
         boolean remapEntity = false;
@@ -303,8 +305,10 @@ public final class PackConverter {
                     }
                 }
                 boolean needNative = (replaceVex && name.endsWith("entity/illager/vex.png"))
+                        || (replaceVexCharging && name.endsWith("entity/illager/vex_charging.png"))
                         || (replaceVillager && name.endsWith("gui/container/villager.png"))
-                        || (replaceBat && name.endsWith("entity/bat.png"));
+                        || (replaceBat && name.endsWith("entity/bat.png"))
+                        || (replaceConduit && name.contains("entity/conduit/"));
                 if (needNative) {
                     byte[] nativeTex = MiscTextures.find(name);
                     if (nativeTex != null) {
@@ -356,6 +360,16 @@ public final class PackConverter {
                         zos.write(chest);
                         zos.closeEntry();
                     }
+                    st.total++;
+                    continue;
+                }
+                // 着色器（OptiFine / Iris）整体保留：不做路径迁移、不改内容
+                if (name.startsWith("assets/minecraft/shaders/")
+                        || name.startsWith("shaders/")) {
+                    byte[] data = readAll(zf.getInputStream(ze), buf);
+                    zos.putNextEntry(new ZipEntry(name));
+                    zos.write(data);
+                    zos.closeEntry();
                     st.total++;
                     continue;
                 }

@@ -179,6 +179,15 @@ public final class PackMerger {
     public static Stats merge(List<File> packs, int baseIdx, List<Sel> sels,
                               String description, int major, int minor,
                               File coverPng, File out, Progress progress) throws Exception {
+        return merge(packs, baseIdx, sels, description, major, minor, coverPng, out,
+                new java.util.HashMap<String, File>(), progress);
+    }
+
+    public static Stats merge(List<File> packs, int baseIdx, List<Sel> sels,
+                              String description, int major, int minor,
+                              File coverPng, File out,
+                              java.util.Map<String, File> overrides,
+                              Progress progress) throws Exception {
         Stats st = new Stats();
         ZipFile[] zfs = new ZipFile[packs.size()];
         try {
@@ -226,6 +235,27 @@ public final class PackMerger {
                     String path = e.getKey();
                     int pi = e.getValue();
                     String orig = prefixes[pi] + path;
+                    // 用户在编辑器里改过的贴图优先
+                    File override = overrides == null ? null : overrides.get(path);
+                    if (override != null && override.exists()) {
+                        zos.putNextEntry(new ZipEntry(path));
+                        java.io.InputStream oin = new java.io.FileInputStream(override);
+                        int n;
+                        while ((n = oin.read(buf)) > 0) {
+                            zos.write(buf, 0, n);
+                            st.bytes += n;
+                        }
+                        oin.close();
+                        zos.closeEntry();
+                        st.files++;
+                        done++;
+                        int pct = (int) (done * 100L / Math.max(finalMap.size(), 1));
+                        if (pct != lastPct && progress != null) {
+                            lastPct = pct;
+                            progress.onProgress(pct, "正在写入 " + path);
+                        }
+                        continue;
+                    }
                     ZipEntry src = zfs[pi].getEntry(orig);
                     if (src == null) continue;
                     zos.putNextEntry(new ZipEntry(path));

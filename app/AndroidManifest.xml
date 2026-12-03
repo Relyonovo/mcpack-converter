@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.mcpack.converter" android:versionCode="38" android:versionName="2.0.1">
+    package="com.mcpack.converter" android:versionCode="58" android:versionName="3.0">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
 
@@ -23,6 +23,16 @@
 
         <activity
             android:name=".MergeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".PixelEditorActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".AboutActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>

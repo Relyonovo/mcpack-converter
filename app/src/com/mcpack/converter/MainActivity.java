@@ -56,6 +56,11 @@ public class MainActivity extends Activity {
     private int srcMajor = -1;
     private int srcMinor = 0;
     private int targetIndex = -1;
+    /** 常用目标版本（选择器置顶 + 快捷按钮）。 */
+    private static final String[] POPULAR = {
+            "1.8.9", "1.12.2", "1.16.5", "1.18.2", "1.20.1",
+            "1.20.4", "1.21.1", "1.21.4", "1.21.8"
+    };
     private int skyTarget = SkyBoxConverter.KEEP;
     private TextView skyBtn;
     private Uri dirUri;
@@ -90,27 +95,80 @@ public class MainActivity extends Activity {
     private void buildUi() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(dark ? Color.parseColor("#131518") : Color.parseColor("#F2F4F5"));
+        scroll.setBackgroundColor(Theme.BG);
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(22), dp(18), dp(28));
+        root.setPadding(dp(20), dp(30), dp(20), dp(32));
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // 标题 + 右上角关于（RelativeLayout 对齐规则 + 固定高度，避免测量为 0）
+        android.widget.RelativeLayout header = new android.widget.RelativeLayout(this);
         TextView title = new TextView(this);
         title.setText("材质包转换器");
-        title.setTextSize(26);
+        title.setTextSize(28);
         title.setTypeface(null, Typeface.BOLD);
-        title.setTextColor(accent);
-        root.addView(title);
+        title.setTextColor(Theme.TEXT);
+        title.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+        android.widget.RelativeLayout.LayoutParams tlp =
+                new android.widget.RelativeLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_LEFT);
+        tlp.addRule(android.widget.RelativeLayout.CENTER_VERTICAL);
+        header.addView(title, tlp);
+
+        TextView aboutBtn = new TextView(this);
+        aboutBtn.setText("关于");
+        aboutBtn.setTextSize(13);
+        aboutBtn.setTextColor(Theme.TEXT);
+        aboutBtn.setBackground(Theme.shape(Theme.CARD3, 10, Theme.BORDER, this));
+        aboutBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
+        aboutBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+        android.widget.RelativeLayout.LayoutParams alp =
+                new android.widget.RelativeLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_RIGHT);
+        alp.addRule(android.widget.RelativeLayout.CENTER_VERTICAL);
+        header.addView(aboutBtn, alp);
+
+        root.addView(header, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         TextView sub = new TextView(this);
-        sub.setText("把 Minecraft 资源包转换到别的游戏版本");
+        sub.setText("Minecraft 资源包跨版本转换");
         sub.setTextSize(13);
-        sub.setTextColor(subColor);
-        sub.setPadding(0, dp(4), 0, dp(6));
-        root.addView(sub);
+        sub.setTextColor(Theme.TEXT2);
+        sub.setPadding(0, dp(6), 0, dp(4));
+        LinearLayout subRow = new LinearLayout(this);
+        subRow.setOrientation(LinearLayout.HORIZONTAL);
+        subRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        subRow.addView(sub, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView aboutRow = new TextView(this);
+        aboutRow.setText("关于");
+        aboutRow.setTextSize(12);
+        aboutRow.setTextColor(Theme.TEXT);
+        aboutRow.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
+        aboutRow.setPadding(dp(10), dp(5), dp(10), dp(5));
+        aboutRow.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+        subRow.addView(aboutRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(subRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         // 卡片 1：选择材质包
         LinearLayout c1 = card("① 选择材质包");
@@ -129,20 +187,51 @@ public class MainActivity extends Activity {
         LinearLayout c2 = card("② 目标版本");
         targetValue = new TextView(this);
         targetValue.setTextSize(18);
-        targetValue.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+        targetValue.setTextColor(Theme.TEXT);
         targetValue.setPadding(0, dp(6), 0, dp(6));
         targetValue.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseTarget(); }
         });
-        targetValue.setBackground(boxBg(dark ? Color.parseColor("#2C3136") : Color.parseColor("#EEF2F0"), 10));
+        targetValue.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
         targetValue.setPadding(dp(14), dp(12), dp(14), dp(12));
         c2.addView(targetValue);
+        // 常用版本快捷按钮
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        chips.setPadding(0, dp(8), 0, 0);
+        for (String v : POPULAR) {
+            final int idx = findVersion(v);
+            TextView chip = new TextView(this);
+            chip.setText(v);
+            chip.setTextSize(12);
+            chip.setTextColor(Theme.TEXT);
+            chip.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
+            chip.setPadding(dp(10), dp(6), dp(10), dp(6));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.rightMargin = dp(6);
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v2) {
+                    if (idx >= 0) {
+                        targetIndex = idx;
+                        updateTargetText();
+                    }
+                }
+            });
+            chips.addView(chip);
+        }
+        hs.addView(chips);
+        c2.addView(hs);
+
         c2.addView(valueLine("天空格式"));
         skyBtn = new TextView(this);
         skyBtn.setTextSize(16);
-        skyBtn.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+        skyBtn.setTextColor(Theme.TEXT);
         skyBtn.setPadding(dp(14), dp(10), dp(14), dp(10));
-        skyBtn.setBackground(boxBg(dark ? Color.parseColor("#2C3136") : Color.parseColor("#EEF2F0"), 10));
+        skyBtn.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
         skyBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseSky(); }
         });
@@ -195,7 +284,7 @@ public class MainActivity extends Activity {
 
         resultView = new TextView(this);
         resultView.setTextSize(13);
-        resultView.setTextColor(subColor);
+        resultView.setTextColor(Theme.TEXT2);
         resultView.setPadding(0, dp(12), 0, 0);
         root.addView(resultView);
 
@@ -205,21 +294,19 @@ public class MainActivity extends Activity {
     private LinearLayout card(String title) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(14), dp(16), dp(16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(cardColor);
-        bg.setCornerRadius(dp(16));
-        box.setBackground(bg);
+        box.setPadding(dp(18), dp(16), dp(18), dp(18));
+        box.setBackground(Theme.shape(Theme.CARD, 16, Theme.BORDER, this));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(14);
+        lp.topMargin = dp(18);
         box.setLayoutParams(lp);
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextSize(13);
-        t.setTextColor(accent);
+        t.setTextSize(15);
+        t.setTextColor(Theme.PRIMARY);
         t.setTypeface(null, Typeface.BOLD);
+        t.setPadding(0, 0, 0, dp(12));
         box.addView(t);
         return box;
     }
@@ -229,13 +316,13 @@ public class MainActivity extends Activity {
         b.setText(text);
         b.setTextSize(15);
         b.setAllCaps(false);
+        b.setPadding(dp(16), dp(10), dp(16), dp(10));
         if (filled) {
-            b.setBackgroundTintList(ColorStateList.valueOf(accent));
-            b.setTextColor(dark ? Color.parseColor("#0E1612") : Color.WHITE);
+            b.setBackground(Theme.shape(Theme.PRIMARY, 12, 0, this));
+            b.setTextColor(Theme.PRIMARY_TEXT);
         } else {
-            b.setBackgroundTintList(ColorStateList.valueOf(
-                    dark ? Color.parseColor("#2C3136") : Color.parseColor("#E4EAE7")));
-            b.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+            b.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
+            b.setTextColor(Theme.TEXT);
         }
         return b;
     }
@@ -244,7 +331,7 @@ public class MainActivity extends Activity {
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(14);
-        tv.setTextColor(subColor);
+        tv.setTextColor(Theme.TEXT2);
         tv.setPadding(0, dp(10), 0, 0);
         return tv;
     }
@@ -327,6 +414,14 @@ public class MainActivity extends Activity {
         if (skyBtn == null) return;
         skyBtn.setText(SkyBoxConverter.NAMES[skyTarget]
                 + (skyTarget == SkyBoxConverter.KEEP ? "" : "（六面天空盒）"));
+    }
+
+    /** 按版本名找索引，找不到返回 -1。 */
+    private int findVersion(String v) {
+        for (int i = 0; i < Versions.IDS.length; i++) {
+            if (Versions.IDS[i].equals(v)) return i;
+        }
+        return -1;
     }
 
     private void chooseTarget() {
@@ -523,7 +618,7 @@ public class MainActivity extends Activity {
                         resultView.setText(sb.toString());
                         if (fok) {
                             toast("已导出: " + out);
-                            resultView.setTextColor(accent);
+                            resultView.setTextColor(Theme.PRIMARY);
                         } else {
                             resultView.setTextColor(Color.parseColor("#D9534F"));
                         }

@@ -53,6 +53,10 @@ import java.util.zip.ZipFile;
 /** 材质包缝合：树状浏览 + 合成台。 */
 public class MergeActivity extends Activity {
 
+    private final java.util.Map<String, java.io.File> edited =
+            new java.util.HashMap<String, java.io.File>();
+    private String lastEditEntry;
+    private static final int REQ_EDIT = 204;
     private static final int REQ_ADD = 201;
     private static final int REQ_DIR = 202;
     private static final int REQ_COVER = 203;
@@ -86,6 +90,10 @@ public class MergeActivity extends Activity {
     private EditText titleInput;
     private EditText descInput;
     private TextView versionBtn;
+    private static final String[] POPULAR = {
+            "1.8.9", "1.12.2", "1.16.5", "1.18.2", "1.20.1",
+            "1.20.4", "1.21.1", "1.21.4", "1.21.8"
+    };
     private TextView dirValue;
     private ImageView coverView;
     private ProgressBar progress;
@@ -110,8 +118,8 @@ public class MergeActivity extends Activity {
         prefs = getSharedPreferences("mcpack", MODE_PRIVATE);
         dark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        accent = dark ? Color.parseColor("#7FD4A8") : Color.parseColor("#1F7A4D");
-        cardColor = dark ? Color.parseColor("#22262A") : Color.parseColor("#FFFFFF");
+        accent = Theme.PRIMARY;
+        cardColor = Theme.CARD;
         subColor = dark ? Color.parseColor("#9AA3AB") : Color.parseColor("#6B737A");
 
         targetIndex = defaultTargetIndex();
@@ -128,7 +136,7 @@ public class MergeActivity extends Activity {
     private void buildUi() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(dark ? Color.parseColor("#131518") : Color.parseColor("#F2F4F5"));
+        scroll.setBackgroundColor(Theme.BG);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18), dp(20), dp(18), dp(28));
@@ -237,13 +245,44 @@ public class MergeActivity extends Activity {
         c4.addView(label("版本"));
         versionBtn = new TextView(this);
         versionBtn.setTextSize(16);
-        versionBtn.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+        versionBtn.setTextColor(Theme.TEXT);
         versionBtn.setPadding(dp(14), dp(10), dp(14), dp(10));
-        versionBtn.setBackground(boxBg(dark ? Color.parseColor("#2C3136") : Color.parseColor("#EEF2F0"), 10));
+        versionBtn.setBackground(boxBg(Theme.CARD3, 10));
         versionBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseVersion(); }
         });
         c4.addView(versionBtn);
+
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout chips = new LinearLayout(this);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        chips.setPadding(0, dp(8), 0, 0);
+        for (String v : POPULAR) {
+            final int idx = findVersion(v);
+            TextView chip = new TextView(this);
+            chip.setText(v);
+            chip.setTextSize(12);
+            chip.setTextColor(Theme.TEXT);
+            chip.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
+            chip.setPadding(dp(10), dp(6), dp(10), dp(6));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.rightMargin = dp(6);
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v2) {
+                    if (idx >= 0) {
+                        targetIndex = idx;
+                        updateVersionText();
+                    }
+                }
+            });
+            chips.addView(chip);
+        }
+        hs.addView(chips);
+        c4.addView(hs);
 
         c4.addView(label("封面（pack.png，可不选）"));
         coverView = new ImageView(this);
@@ -338,8 +377,8 @@ public class MergeActivity extends Activity {
             b.setTextColor(dark ? Color.parseColor("#0E1612") : Color.WHITE);
         } else {
             b.setBackgroundTintList(ColorStateList.valueOf(
-                    dark ? Color.parseColor("#2C3136") : Color.parseColor("#E4EAE7")));
-            b.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+                    Theme.CARD3));
+            b.setTextColor(Theme.TEXT);
         }
         return b;
     }
@@ -354,8 +393,8 @@ public class MergeActivity extends Activity {
         b.setMinimumHeight(dp(32));
         b.setPadding(dp(6), 0, dp(6), 0);
         b.setBackgroundTintList(ColorStateList.valueOf(
-                dark ? Color.parseColor("#2C3136") : Color.parseColor("#E4EAE7")));
-        b.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+                Theme.CARD3));
+        b.setTextColor(Theme.TEXT);
         return b;
     }
 
@@ -396,7 +435,7 @@ public class MergeActivity extends Activity {
             TextView name = new TextView(this);
             name.setText(tag + p.name);
             name.setTextSize(15);
-            name.setTextColor(idx == baseIdx ? accent : (dark ? Color.WHITE : Color.parseColor("#1A1C1E")));
+            name.setTextColor(idx == baseIdx ? accent : (Theme.TEXT));
             name.setTypeface(idx == baseIdx ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             name.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { browse(idx); }
@@ -542,7 +581,7 @@ public class MergeActivity extends Activity {
         }
         name.setTextSize(node.level == 0 ? 15 : 13);
         name.setTextColor(node.level == 0
-                ? (dark ? Color.WHITE : Color.parseColor("#1A1C1E"))
+                ? (Theme.TEXT)
                 : subColor);
         name.setTypeface(node.level == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         if (expandable) {
@@ -665,15 +704,17 @@ public class MergeActivity extends Activity {
         final PackEntry p = packs.get(packIdx);
         if (p == null || p.file == null) return;
         final String key = packIdx + "|" + entry;
+        // 点击事件必须先绑定：缩略图命中缓存时会提前 return，
+        // 之前绑定语句放在缓存判断之后，导致已缓存的贴图点不开
+        iv.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showPreview(packIdx, entry); }
+        });
         Bitmap cached = thumbCache.get(key);
         if (cached != null) {
             iv.setImageBitmap(cached);
             return;
         }
         iv.setTag(key);
-        iv.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { showPreview(packIdx, entry); }
-        });
         final String full = (p.info == null ? "" : p.info.prefix) + entry;
         new Thread(new Runnable() {
             public void run() {
@@ -699,7 +740,7 @@ public class MergeActivity extends Activity {
                 ui.post(new Runnable() {
                     public void run() {
                         if (bmp == null) toast("这张图预览不了");
-                        else showPreviewDialog(bmp, entry);
+                        else showPreviewDialog(bmp, entry, packIdx);
                     }
                 });
             }
@@ -739,7 +780,60 @@ public class MergeActivity extends Activity {
         }
     }
 
-    private void showPreviewDialog(Bitmap bmp, String entry) {
+    /** 把贴图提取到缓存，交给像素编辑器修改。 */
+    private void editTexture(int packIdx, String entry) {
+        try {
+            java.io.File src = new java.io.File(getCacheDir(), "edit_src.png");
+            java.util.zip.ZipFile zf = new java.util.zip.ZipFile(packs.get(packIdx).file);
+            java.util.zip.ZipEntry ze = zf.getEntry(entry);
+            if (ze == null) {
+                // 可能带外层目录前缀
+                for (java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zf.entries();
+                     en.hasMoreElements(); ) {
+                    java.util.zip.ZipEntry e = en.nextElement();
+                    if (e.getName().endsWith(entry)) { ze = e; break; }
+                }
+            }
+            if (ze == null) { zf.close(); toast("找不到该文件"); return; }
+            java.io.InputStream in = zf.getInputStream(ze);
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(src);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
+            fos.close();
+            in.close();
+            // 同时提取动画元数据，编辑器据此分帧
+            java.io.File metaOut = new java.io.File(getCacheDir(), "edit_src.png.mcmeta");
+            if (metaOut.exists()) metaOut.delete();
+            java.util.zip.ZipEntry me = zf.getEntry(entry + ".mcmeta");
+            if (me == null) {
+                for (java.util.Enumeration<? extends java.util.zip.ZipEntry> en = zf.entries();
+                     en.hasMoreElements(); ) {
+                    java.util.zip.ZipEntry e = en.nextElement();
+                    if (e.getName().endsWith(entry + ".mcmeta")) { me = e; break; }
+                }
+            }
+            if (me != null) {
+                java.io.InputStream min = zf.getInputStream(me);
+                java.io.FileOutputStream mout = new java.io.FileOutputStream(metaOut);
+                byte[] mbuf = new byte[4096];
+                int mn;
+                while ((mn = min.read(mbuf)) > 0) mout.write(mbuf, 0, mn);
+                mout.close();
+                min.close();
+            }
+            zf.close();
+            lastEditEntry = entry;
+            android.content.Intent i = new android.content.Intent(this, PixelEditorActivity.class);
+            i.putExtra("path", src.getAbsolutePath());
+            i.putExtra("save", new java.io.File(getCacheDir(), "edit_dst.png").getAbsolutePath());
+            startActivityForResult(i, REQ_EDIT);
+        } catch (Throwable t) {
+            toast("无法打开编辑：" + t.getMessage());
+        }
+    }
+
+    private void showPreviewDialog(Bitmap bmp, String entry, final int packIdx) {
         final Dialog d = new Dialog(this);
         d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(this);
@@ -757,16 +851,33 @@ public class MergeActivity extends Activity {
 
         TextView tip = new TextView(this);
         String file = entry.substring(entry.lastIndexOf('/') + 1);
-        tip.setText(file + "\n点击任意处关闭");
+        tip.setText(file + "\n点击图片关闭");
         tip.setTextColor(Color.WHITE);
         tip.setTextSize(13);
         tip.setGravity(Gravity.CENTER);
         tip.setPadding(0, dp(10), 0, dp(16));
         box.addView(tip);
 
-        box.setOnClickListener(new View.OnClickListener() {
+        iv.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { d.dismiss(); }
         });
+        TextView editBtn = new TextView(this);
+        editBtn.setText("编辑这张贴图");
+        editBtn.setTextSize(15);
+        editBtn.setTextColor(Color.WHITE);
+        editBtn.setGravity(Gravity.CENTER);
+        editBtn.setPadding(dp(18), dp(10), dp(18), dp(10));
+        editBtn.setBackgroundColor(Theme.PRIMARY);
+        editBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                d.dismiss();
+                editTexture(packIdx, entry);
+            }
+        });
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        btnLp.bottomMargin = dp(24);
+        box.addView(editBtn, btnLp);
         d.setContentView(box);
         if (d.getWindow() != null) {
             d.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -843,7 +954,7 @@ public class MergeActivity extends Activity {
                 public void onClick(View v) { showSelDetail(idx); }
             });
             name.setTextSize(13);
-            name.setTextColor(dark ? Color.WHITE : Color.parseColor("#1A1C1E"));
+            name.setTextColor(Theme.TEXT);
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             row.addView(name, nlp);
@@ -903,16 +1014,36 @@ public class MergeActivity extends Activity {
         startActivityForResult(i, REQ_COVER);
     }
 
+    private int findVersion(String v) {
+        for (int i = 0; i < Versions.IDS.length; i++) {
+            if (Versions.IDS[i].equals(v)) return i;
+        }
+        return -1;
+    }
+
     private void chooseVersion() {
-        String[] items = new String[Versions.IDS.length];
-        for (int i = 0; i < items.length; i++) {
-            items[i] = Versions.IDS[i] + "  ·  格式 " + Versions.formatText(i);
+        final java.util.List<String> items = new java.util.ArrayList<String>();
+        final java.util.List<Integer> ids = new java.util.ArrayList<Integer>();
+        for (String v : POPULAR) {
+            int i = findVersion(v);
+            if (i >= 0) {
+                items.add("\u2605 " + v + "    " + Versions.formatText(i) + "  （常用）");
+                ids.add(i);
+            }
+        }
+        items.add("\u2014\u2014\u2014  全部版本  \u2014\u2014\u2014");
+        ids.add(-1);
+        for (int i = 0; i < Versions.IDS.length; i++) {
+            items.add(Versions.IDS[i] + "    " + Versions.formatText(i));
+            ids.add(i);
         }
         new AlertDialog.Builder(this)
                 .setTitle("选择目标版本")
-                .setItems(items, new DialogInterface.OnClickListener() {
+                .setItems(items.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
-                        targetIndex = which;
+                        int idx = ids.get(which);
+                        if (idx < 0) return;
+                        targetIndex = idx;
                         updateVersionText();
                     }
                 })
@@ -944,6 +1075,31 @@ public class MergeActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_EDIT) {
+            if (res == RESULT_OK && lastEditEntry != null) {
+                try {
+                    java.io.File src = new java.io.File(getCacheDir(), "edit_dst.png");
+                    if (src.exists()) {
+                        java.io.File dst = new java.io.File(getCacheDir(),
+                                "edited_" + Math.abs(lastEditEntry.hashCode()) + ".png");
+                        java.io.FileInputStream in = new java.io.FileInputStream(src);
+                        java.io.FileOutputStream out = new java.io.FileOutputStream(dst);
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        out.close();
+                        in.close();
+                        edited.put(lastEditEntry, dst);
+                        if (thumbCache != null) thumbCache.evictAll();
+                        toast("已修改 " + lastEditEntry.substring(lastEditEntry.lastIndexOf('/') + 1)
+                                + "，合并时生效");
+                    }
+                } catch (Throwable t) {
+                    toast("保存修改失败：" + t.getMessage());
+                }
+            }
+            return;
+        }
         super.onActivityResult(req, res, data);
         if (res != RESULT_OK || data == null) return;
 
@@ -1098,7 +1254,7 @@ public class MergeActivity extends Activity {
                     for (PackEntry p : packs) files.add(p.file);
                     File tmp = new File(getCacheDir(), "merged.zip");
                     PackMerger.Stats st = PackMerger.merge(files, bi, bench,
-                            desc, major, minor, coverFile, tmp,
+                            desc, major, minor, coverFile, tmp, edited,
                             new PackMerger.Progress() {
                                 public void onProgress(final int pct, final String label) {
                                     ui.post(new Runnable() {
