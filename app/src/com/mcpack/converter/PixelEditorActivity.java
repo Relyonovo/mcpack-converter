@@ -123,7 +123,8 @@ public class PixelEditorActivity extends Activity {
         // 左侧工具面板
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
-        tools.setPadding(dp(4), dp(8), dp(4), dp(8));
+        // 顶部留出标题栏高度，避免第一个按钮被遮挡
+        tools.setPadding(dp(4), dp(30), dp(4), dp(8));
         tools.setBackgroundColor(Theme.CARD);
 
         toolBtn = sideButton("画笔");
@@ -180,7 +181,11 @@ public class PixelEditorActivity extends Activity {
         });
         tools.addView(saveBtn);
 
-        root.addView(tools, new LinearLayout.LayoutParams(dp(62),
+        android.widget.ScrollView toolsScroll = new android.widget.ScrollView(this);
+        toolsScroll.setVerticalScrollBarEnabled(false);
+        toolsScroll.setBackgroundColor(Theme.CARD);
+        toolsScroll.addView(tools);
+        root.addView(toolsScroll, new LinearLayout.LayoutParams(dp(64),
                 LinearLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout right = new LinearLayout(this);
