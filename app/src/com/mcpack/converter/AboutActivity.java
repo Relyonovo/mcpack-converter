@@ -28,7 +28,7 @@ public class AboutActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Theme.dp(this, 20), Theme.dp(this, 18),
+        root.setPadding(Theme.dp(this, 20), Theme.dp(this, 46),
                 Theme.dp(this, 20), Theme.dp(this, 28));
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -125,6 +125,16 @@ public class AboutActivity extends Activity {
             }
         });
         root.addView(repo);
+
+        // 运行日志
+        LinearLayout logCard = card("运行日志",
+                "查看转换、缝合与编辑记录，可复制或分享给他人排查问题。");
+        logCard.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(AboutActivity.this, LogActivity.class));
+            }
+        });
+        root.addView(logCard);
 
         // 免责声明
         root.addView(card("免责声明",

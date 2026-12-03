@@ -571,9 +571,20 @@ public class MainActivity extends Activity {
                 final StringBuilder sb = new StringBuilder();
                 boolean ok = true;
                 String outName = null;
+                Logger.i("转换", "开始：" + name + " → " + Versions.IDS[ti]);
                 try {
                     File tmpIn = new File(getCacheDir(), "in.zip");
                     copyUriToFile(zipUri, tmpIn);
+                    // 文件名大小写混淆的保护包：自动修复
+                    if (ZipFixer.needsFix(tmpIn)) {
+                        File fixed = ZipFixer.fix(tmpIn, new File(getCacheDir(), "fixed.zip"));
+                        if (fixed != null) {
+                            Logger.i("转换", "检测到文件名混淆，已自动修复");
+                            tmpIn = fixed;
+                        } else {
+                            Logger.e("转换", "自动修复失败（包过大或结构异常），按原样处理");
+                        }
+                    }
 
                     File tmpOut = new File(getCacheDir(), "out.zip");
                     PackConverter.Stats st = PackConverter.convert(
@@ -600,11 +611,14 @@ public class MainActivity extends Activity {
                     sb.append("输出: ").append(outName).append('\n');
                     sb.append("目录: ").append(dirLabel == null ? "" : dirLabel).append('\n');
                     sb.append(st.summary());
+                    Logger.i("转换", "完成：" + outName + " | " + st.summary()
+                            .replace("\n", " "));
                     tmpIn.delete();
                     tmpOut.delete();
                 } catch (Exception e) {
                     ok = false;
                     sb.append("失败: ").append(e.getMessage());
+                    Logger.e("转换", String.valueOf(e.getMessage()));
                 }
                 final boolean fok = ok;
                 final String out = outName;

@@ -115,6 +115,7 @@ public class MergeActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Logger.init(this);
         prefs = getSharedPreferences("mcpack", MODE_PRIVATE);
         dark = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -139,7 +140,7 @@ public class MergeActivity extends Activity {
         scroll.setBackgroundColor(Theme.BG);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(20), dp(18), dp(28));
+        root.setPadding(dp(18), dp(46), dp(18), dp(28));
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -752,7 +753,10 @@ public class MergeActivity extends Activity {
             ZipFile zf = new ZipFile(zip);
             try {
                 ZipEntry e = zf.getEntry(path);
-                if (e == null) return null;
+                if (e == null) {
+                    Logger.e("预览", "找不到条目: " + path);
+                    return null;
+                }
                 InputStream in = zf.getInputStream(e);
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
@@ -904,13 +908,15 @@ public class MergeActivity extends Activity {
                 while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
                 in.close();
                 byte[] data = bos.toByteArray();
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inSampleSize = 2;
-                return BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                // 不设 inSampleSize：部分机型对小图采样会返回 null
+                Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
+                if (bmp == null) Logger.e("缩略图", "解码失败: " + path + " (" + data.length + " 字节)");
+                return bmp;
             } finally {
                 zf.close();
             }
         } catch (Exception ex) {
+            Logger.e("预览", path + " 读取异常: " + ex);
             return null;
         }
     }
@@ -1140,6 +1146,18 @@ public class MergeActivity extends Activity {
                         File dst = new File(getCacheDir(), "merge_" + System.currentTimeMillis()
                                 + "_" + added.size() + ".zip");
                         copyUri(u, dst);
+                        // 文件名大小写混淆的保护包：自动修复
+                        if (ZipFixer.needsFix(dst)) {
+                            File fixed = ZipFixer.fix(dst,
+                                    new File(getCacheDir(), "fix_" + System.currentTimeMillis()
+                                            + "_" + added.size() + ".zip"));
+                            if (fixed != null) {
+                                Logger.i("缝合", "检测到文件名混淆，已自动修复：" + name);
+                                dst = fixed;
+                            } else {
+                                Logger.e("缝合", "自动修复失败（包过大或结构异常）：" + name);
+                            }
+                        }
                         PackEntry e = new PackEntry();
                         e.uri = u;
                         e.name = name;
@@ -1253,6 +1271,7 @@ public class MergeActivity extends Activity {
                     List<File> files = new ArrayList<File>();
                     for (PackEntry p : packs) files.add(p.file);
                     File tmp = new File(getCacheDir(), "merged.zip");
+                    Logger.i("缝合", "开始：底包 " + bench.size() + " 项，输出 " + major + "." + minor);
                     PackMerger.Stats st = PackMerger.merge(files, bi, bench,
                             desc, major, minor, coverFile, tmp, edited,
                             new PackMerger.Progress() {

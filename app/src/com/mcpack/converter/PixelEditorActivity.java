@@ -62,6 +62,7 @@ public class PixelEditorActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Logger.init(this);
         String path = getIntent().getStringExtra("path");
         savePath = getIntent().getStringExtra("save");
         try {
@@ -638,6 +639,7 @@ public class PixelEditorActivity extends Activity {
             FileOutputStream fos = new FileOutputStream(out);
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             fos.close();
+            Logger.i("编辑", "保存贴图：" + bitmap.getWidth() + "×" + bitmap.getHeight());
             setResult(RESULT_OK);
             finish();
         } catch (Throwable t) {
