@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(30), dp(20), dp(32));
+        root.setPadding(dp(20), dp(46), dp(20), dp(32));
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -122,12 +122,8 @@ public class MainActivity extends Activity {
         tlp.addRule(android.widget.RelativeLayout.CENTER_VERTICAL);
         header.addView(title, tlp);
 
-        TextView aboutBtn = new TextView(this);
-        aboutBtn.setText("关于");
-        aboutBtn.setTextSize(13);
-        aboutBtn.setTextColor(Theme.TEXT);
-        aboutBtn.setBackground(Theme.shape(Theme.CARD3, 10, Theme.BORDER, this));
-        aboutBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
+        android.widget.ImageView aboutBtn = new android.widget.ImageView(this);
+        aboutBtn.setImageDrawable(makeInfoIcon(dp(24)));
         aboutBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, AboutActivity.class));
@@ -148,27 +144,7 @@ public class MainActivity extends Activity {
         sub.setTextSize(13);
         sub.setTextColor(Theme.TEXT2);
         sub.setPadding(0, dp(6), 0, dp(4));
-        LinearLayout subRow = new LinearLayout(this);
-        subRow.setOrientation(LinearLayout.HORIZONTAL);
-        subRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        subRow.addView(sub, new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView aboutRow = new TextView(this);
-        aboutRow.setText("关于");
-        aboutRow.setTextSize(12);
-        aboutRow.setTextColor(Theme.TEXT);
-        aboutRow.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
-        aboutRow.setPadding(dp(10), dp(5), dp(10), dp(5));
-        aboutRow.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, AboutActivity.class));
-            }
-        });
-        subRow.addView(aboutRow, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(subRow, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(sub);
 
         // 卡片 1：选择材质包
         LinearLayout c1 = card("① 选择材质包");
@@ -414,6 +390,29 @@ public class MainActivity extends Activity {
         if (skyBtn == null) return;
         skyBtn.setText(SkyBoxConverter.NAMES[skyTarget]
                 + (skyTarget == SkyBoxConverter.KEEP ? "" : "（六面天空盒）"));
+    }
+
+    /** 画一个圆形信息图标（灰色圆环 + i）。 */
+    private android.graphics.drawable.Drawable makeInfoIcon(int size) {
+        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
+                size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bmp);
+        android.graphics.Paint p = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG);
+        float cx = size / 2f;
+        float cy = size / 2f;
+        float r = size * 0.42f;
+        p.setStyle(android.graphics.Paint.Style.STROKE);
+        p.setStrokeWidth(size * 0.085f);
+        p.setColor(0xFFB0B8BF);
+        c.drawCircle(cx, cy, r, p);
+        p.setStyle(android.graphics.Paint.Style.FILL);
+        float w = size * 0.10f;
+        // i 的点
+        c.drawRect(cx - w, cy - r * 0.55f, cx + w, cy - r * 0.30f, p);
+        // i 的竖线
+        c.drawRect(cx - w, cy - r * 0.10f, cx + w, cy + r * 0.62f, p);
+        return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
     }
 
     /** 按版本名找索引，找不到返回 -1。 */

@@ -124,7 +124,7 @@ public class PixelEditorActivity extends Activity {
         LinearLayout tools = new LinearLayout(this);
         tools.setOrientation(LinearLayout.VERTICAL);
         // 顶部留出标题栏高度，避免第一个按钮被遮挡
-        tools.setPadding(dp(4), dp(30), dp(4), dp(8));
+        tools.setPadding(dp(4), dp(44), dp(4), dp(8));
         tools.setBackgroundColor(Theme.CARD);
 
         toolBtn = sideButton("画笔");
