@@ -185,7 +185,7 @@ public final class PackTree {
             case PackCategory.BLOCKSTATE:
                 return s;
             default:
-                return fileName(path);
+                return stem(path);
         }
     }
 

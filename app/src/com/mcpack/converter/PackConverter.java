@@ -226,6 +226,26 @@ public final class PackConverter {
         boolean skyModern = dstMajor >= 69;
         boolean splitGui = dstMajor >= 18 && srcMajor < 18;
         boolean mergeGui = srcMajor >= 18 && dstMajor < 18;
+        // 1.7.10/1.8 的附魔闪光只认 textures/misc/enchanted_item_glint.png；
+        // 1.16+ 拆成 enchanted_glint_item/entity/armor，源包没有旧名时补一份。
+        boolean legacyGlint = dstMajor <= 1 && srcMajor >= 4;
+        boolean srcHasGlintOld = false;
+        if (legacyGlint) {
+            for (ZipEntry ze : entries) {
+                String n = ze.getName();
+                if (!prefix.isEmpty() && n.startsWith(prefix)) n = n.substring(prefix.length());
+                if (n.equals("assets/minecraft/textures/misc/enchanted_item_glint.png")) {
+                    srcHasGlintOld = true;
+                    break;
+                }
+            }
+        }
+        boolean glintOldWritten = false;
+        boolean glintOldMetaWritten = false;
+        // 1.7.10/1.8 浮标：RenderFish 读 particles.png 的 (1,2) 格，entity/fishing_hook 只当素材
+        boolean legacyBobber = dstMajor <= 1 && srcMajor >= 4;
+        byte[] bobberHook = null;
+        byte[] bobberAtlas = null;
         // 旧版马纹理（128x128）在 1.13+ 不兼容，直接换原版 64x64
         boolean replaceHorse = srcMajor < 4 && dstMajor >= 4;
         // 各纹理的真实变化边界（用官方 jar 对比得出）：
@@ -385,6 +405,35 @@ public final class PackConverter {
                     guiTiles.put(rel, readAll(zf.getInputStream(ze), buf));
                     st.total++;
                     continue;
+                }
+                // 1.7.10/1.8 浮标：hook 只当素材不输出；图集留到最后只改 (1,2) 格
+                if (legacyBobber && name.endsWith("textures/entity/fishing_hook.png")) {
+                    bobberHook = readAll(zf.getInputStream(ze), buf);
+                    st.total++;
+                    continue;
+                }
+                if (legacyBobber && name.endsWith("textures/particle/particles.png")) {
+                    bobberAtlas = readAll(zf.getInputStream(ze), buf);
+                    st.total++;
+                    continue;
+                }
+                // 1.7.10 附魔闪光：源包只有新名时，补一份旧名（物品优先）
+                if (legacyGlint && !srcHasGlintOld && !glintOldWritten
+                        && name.endsWith("textures/misc/enchanted_glint_item.png")) {
+                    zos.putNextEntry(new ZipEntry(
+                            "assets/minecraft/textures/misc/enchanted_item_glint.png"));
+                    zos.write(readAll(zf.getInputStream(ze), buf));
+                    zos.closeEntry();
+                    glintOldWritten = true;
+                    st.entityUV++;
+                }
+                if (legacyGlint && !srcHasGlintOld && !glintOldMetaWritten
+                        && name.endsWith("textures/misc/enchanted_glint_item.png.mcmeta")) {
+                    zos.putNextEntry(new ZipEntry(
+                            "assets/minecraft/textures/misc/enchanted_item_glint.png.mcmeta"));
+                    zos.write(readAll(zf.getInputStream(ze), buf));
+                    zos.closeEntry();
+                    glintOldMetaWritten = true;
                 }
                 boolean isMeta = "pack.mcmeta".equals(name);
                 String newName = mapPath(name, modernize, legacy, st);
@@ -583,6 +632,21 @@ public final class PackConverter {
                     zos.write(moonTiles[i]);
                     zos.closeEntry();
                 }
+            }
+        }
+        // 1.7.10 浮标：只改 particles.png 的 (1,2) 格；源包没图集时用内置原版图集
+        if (legacyBobber) {
+            byte[] atlas = bobberAtlas;
+            if (atlas == null && bobberHook != null) atlas = MiscTextures.particles1710();
+            if (atlas != null) {
+                if (bobberHook != null) {
+                    byte[] patched = MiscTextures.paintBobber(atlas, bobberHook);
+                    if (patched != null) atlas = patched;
+                }
+                zos.putNextEntry(new ZipEntry("assets/minecraft/textures/particle/particles.png"));
+                zos.write(atlas);
+                zos.closeEntry();
+                st.entityUV++;
             }
         }
         if (!sawMeta) {

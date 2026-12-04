@@ -57,7 +57,7 @@ public final class PackCategory {
         if (sub.startsWith("textures/environment/") || sub.startsWith("textures/colormap/")) return ENV;
         if (sub.startsWith("textures/font/") || sub.startsWith("font/")) return FONT;
         if (sub.startsWith("lang/")) return LANG;
-        if (sub.startsWith("models/")) return MODEL;
+        if (sub.startsWith("models/") || sub.startsWith("textures/models/")) return MODEL;
         if (sub.startsWith("blockstates/")) return BLOCKSTATE;
         if (sub.startsWith("sounds/") || sub.equals("sounds.json")) return SOUND;
         if (sub.startsWith("shaders/") || sub.startsWith("post_effect/")) return SHADER;

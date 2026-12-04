@@ -1622,6 +1622,14 @@ public final class NameZh {
         NAMES.put("enchanted_book", "附魔书");
         NAMES.put("enchanted_golden_apple", "附魔金苹果");
         NAMES.put("enchanted_hit", "附魔命中");
+        NAMES.put("enchanted_glint_armor", "附魔闪光（盔甲）");
+        NAMES.put("enchanted_glint_entity", "附魔闪光（实体）");
+        NAMES.put("enchanted_glint_item", "附魔闪光（物品）");
+        NAMES.put("enchanted_item_glint", "附魔闪光");
+        NAMES.put("outline", "轮廓");
+        NAMES.put("netherite_piglin_helmet", "下界合金猪灵头盔");
+        NAMES.put("netherite_layer_1", "下界合金盔甲（第一层）");
+        NAMES.put("netherite_layer_2", "下界合金盔甲（第二层）");
         NAMES.put("enchanting_table", "附魔台");
         NAMES.put("enchanting_table_book", "附魔台书");
         NAMES.put("enchantment_table", "附魔台");

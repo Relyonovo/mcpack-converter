@@ -136,6 +136,16 @@ public class AboutActivity extends Activity {
         });
         root.addView(logCard);
 
+        // 版本更新
+        LinearLayout updateCard = card("版本更新",
+                "从 GitHub 检查最新版本，直接下载并安装。");
+        updateCard.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                UpdateChecker.check(AboutActivity.this);
+            }
+        });
+        root.addView(updateCard);
+
         // 免责声明
         root.addView(card("免责声明",
                 "本应用仅供个人学习与技术交流使用，请勿用于任何商业用途。"
