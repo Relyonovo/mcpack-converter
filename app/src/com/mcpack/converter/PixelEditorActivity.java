@@ -1,22 +1,28 @@
 package com.mcpack.converter;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.io.File;
@@ -34,10 +40,23 @@ public class PixelEditorActivity extends Activity {
     private int brushSize = 1;
 
     private PixelView canvas;
-    private TextView colorBtn;
-    private TextView toolBtn;
-    private TextView undoBtn;
-    private TextView redoBtn;
+    /** 顶栏的撤销 / 重做图标按钮。 */
+    private ImageView undoBtn;
+    private ImageView redoBtn;
+    /** 左栏工具轨条目。 */
+    private ToolItem brushItem;
+    private ToolItem eraserItem;
+    private ToolItem fillItem;
+    private ToolItem pickerItem;
+    private ToolItem wandItem;
+    private ToolItem sizeItem;
+    private ToolItem colorItem;
+    private ToolItem selItem;
+    /** 「选区」条目是否处于选中态（原先记在 selBtn 的文字与底色上）。 */
+    private boolean selOn;
+    /** 颜色对话框里的色轮与预览（对话框打开期间有效）。 */
+    private ColorWheel wheel;
+    private TextView preview;
 
     private int selX = -1, selY = -1, selW = 0, selH = 0;
     private boolean[] selMask;
@@ -47,7 +66,6 @@ public class PixelEditorActivity extends Activity {
     private LinearLayout frameBar;
     private float selDragX, selDragY;
     private boolean draggingSel;
-    private TextView selBtn;
 
     private final Deque<int[]> undo = new ArrayDeque<int[]>();
     private final Deque<int[]> redo = new ArrayDeque<int[]>();
@@ -117,76 +135,78 @@ public class PixelEditorActivity extends Activity {
     }
 
     private void buildUi() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setBackgroundColor(Theme.BG);
-
-        // 左侧工具面板
-        LinearLayout tools = new LinearLayout(this);
-        tools.setOrientation(LinearLayout.VERTICAL);
-        // 顶部留出标题栏高度，避免第一个按钮被遮挡
-        tools.setPadding(dp(4), dp(44), dp(4), dp(8));
-        tools.setBackgroundColor(Theme.CARD);
-
-        toolBtn = sideButton("画笔");
-        toolBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { chooseTool(); }
-        });
-        tools.addView(toolBtn);
-
-        TextView sizeBtn = sideButton("大小");
-        sizeBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { chooseSize((TextView) v); }
-        });
-        tools.addView(sizeBtn);
-
-        colorBtn = sideButton("颜色");
-        updateColorBtn();
-        colorBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { pickColor(); }
-        });
-        tools.addView(colorBtn);
-
-        selBtn = sideButton("选区");
-        selBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { toggleSelectTool(); }
-        });
-        tools.addView(selBtn);
-
-        TextView adjBtn = sideButton("调色");
-        adjBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { openAdjust(); }
-        });
-        tools.addView(adjBtn);
-
-        tools.addView(divider());
-
-        undoBtn = sideButton("撤销");
+        undoBtn = Theme.iconButton(this, R.drawable.ic_undo, Theme.TEXT2);
+        undoBtn.setContentDescription("撤销");
         undoBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { doUndo(); }
         });
-        tools.addView(undoBtn);
-
-        redoBtn = sideButton("重做");
+        redoBtn = Theme.iconButton(this, R.drawable.ic_redo, Theme.TEXT2);
+        redoBtn.setContentDescription("重做");
         redoBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { doRedo(); }
         });
-        tools.addView(redoBtn);
-
-        tools.addView(divider());
-
-        TextView saveBtn = sideButton("保存");
-        saveBtn.setBackgroundColor(Theme.PRIMARY_DARK);
+        TextView saveBtn = Theme.textButton(this, "保存", Theme.ACCENT);
         saveBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { save(); }
         });
-        tools.addView(saveBtn);
 
-        android.widget.ScrollView toolsScroll = new android.widget.ScrollView(this);
-        toolsScroll.setVerticalScrollBarEnabled(false);
-        toolsScroll.setBackgroundColor(Theme.CARD);
-        toolsScroll.addView(tools);
-        root.addView(toolsScroll, new LinearLayout.LayoutParams(dp(64),
+        LinearLayout page = Theme.page(this);
+        page.addView(Theme.topBar(this, "像素编辑", undoBtn, redoBtn, saveBtn));
+
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        page.addView(body, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        // 左侧工具轨
+        LinearLayout tools = new LinearLayout(this);
+        tools.setOrientation(LinearLayout.VERTICAL);
+        tools.setPadding(dp(6), dp(6), dp(6), dp(6));
+
+        brushItem = addTool(tools, R.drawable.ic_brush, "画笔", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { setTool(0); }
+                });
+        eraserItem = addTool(tools, R.drawable.ic_auto_fix_normal, "橡皮", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { setTool(1); }
+                });
+        fillItem = addTool(tools, R.drawable.ic_format_color_fill, "油漆桶", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { setTool(2); }
+                });
+        pickerItem = addTool(tools, R.drawable.ic_colorize, "吸管", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { setTool(3); }
+                });
+        wandItem = addTool(tools, R.drawable.ic_auto_fix_high, "魔棒", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { setTool(5); }
+                });
+        sizeItem = addTool(tools, R.drawable.ic_line_weight, "大小", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { cycleSize(); }
+                });
+        colorItem = addTool(tools, R.drawable.ic_palette, "颜色", true,
+                new View.OnClickListener() {
+                    public void onClick(View v) { pickColor(); }
+                });
+        updateColorBtn();
+        selItem = addTool(tools, R.drawable.ic_select_all, "选区", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { toggleSelectTool(); }
+                });
+        addTool(tools, R.drawable.ic_tune, "调色", false,
+                new View.OnClickListener() {
+                    public void onClick(View v) { openAdjust(); }
+                });
+
+        ScrollView rail = new ScrollView(this);
+        rail.setVerticalScrollBarEnabled(false);
+        rail.setBackgroundColor(Theme.CARD);
+        rail.addView(tools, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        body.addView(rail, new LinearLayout.LayoutParams(dp(72),
                 LinearLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout right = new LinearLayout(this);
@@ -202,46 +222,43 @@ public class PixelEditorActivity extends Activity {
         hint.setText(bitmap.getWidth() + "×" + bitmap.getHeight()
                 + " · 单指绘制，双指缩放/平移");
         hint.setTextSize(11);
-        hint.setTextColor(Color.parseColor("#9AA0A6"));
+        hint.setTextColor(Theme.TEXT2);
         hint.setPadding(dp(8), dp(2), dp(8), dp(8));
         right.addView(hint);
-        root.addView(right, new LinearLayout.LayoutParams(0,
+        body.addView(right, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.MATCH_PARENT, 1f));
 
-        setContentView(root);
+        setContentView(page);
         updateUndoButtons();
         updateToolButtons();
     }
 
     /** 动画帧选择条。 */
-    private android.view.View buildFrameBar() {
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+    private View buildFrameBar() {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         frameBar = new LinearLayout(this);
         frameBar.setOrientation(LinearLayout.HORIZONTAL);
         frameBar.setPadding(dp(6), dp(6), dp(6), dp(6));
         for (int i = 0; i < frameCount; i++) {
             final int fi = i;
-            android.widget.ImageView iv = new android.widget.ImageView(this);
+            ImageView iv = new ImageView(this);
             Bitmap frame = Bitmap.createBitmap(bitmap, 0, fi * frameHeight,
                     bitmap.getWidth(), frameHeight);
             iv.setImageBitmap(frame);
             iv.setAdjustViewBounds(true);
-            iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(40));
             lp.rightMargin = dp(4);
             iv.setLayoutParams(lp);
             iv.setPadding(2, 2, 2, 2);
-            iv.setBackground(Theme.shape(fi == 0 ? Theme.PRIMARY : Theme.CARD3, 6,
-                    Theme.BORDER, this));
+            iv.setBackground(frameBg(fi == frameIndex));
             iv.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     frameIndex = fi;
                     for (int j = 0; j < frameBar.getChildCount(); j++) {
-                        frameBar.getChildAt(j).setBackground(Theme.shape(
-                                j == fi ? Theme.PRIMARY : Theme.CARD3, 6, Theme.BORDER,
-                                PixelEditorActivity.this));
+                        frameBar.getChildAt(j).setBackground(frameBg(j == fi));
                     }
                     canvas.invalidate();
                 }
@@ -252,51 +269,99 @@ public class PixelEditorActivity extends Activity {
         return hs;
     }
 
-    private TextView sideButton(String text) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(13);
-        t.setTextColor(Color.WHITE);
-        t.setGravity(android.view.Gravity.CENTER);
-        t.setPadding(0, dp(9), 0, dp(9));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(4);
-        t.setLayoutParams(lp);
-        return t;
+    /** 帧缩略图底：当前帧主色，其余 CARD2 + 描边。 */
+    private Drawable frameBg(boolean current) {
+        return current ? Theme.shape(Theme.PRIMARY, 6, Theme.PRIMARY, this)
+                : Theme.shape(Theme.CARD2, 6, Theme.BORDER, this);
     }
 
-    private View divider() {
-        View v = new View(this);
-        v.setBackgroundColor(Theme.BORDER);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
-        lp.topMargin = dp(4);
-        lp.bottomMargin = dp(6);
-        v.setLayoutParams(lp);
-        return v;
+    /** 工具轨条目：图标在上、文字在下，选中态为主色底 + 白字。 */
+    private final class ToolItem {
+        final LinearLayout view;
+        final ImageView icon;
+        final TextView label;
+        private final View swatch;
+
+        ToolItem(int iconRes, String text, boolean withSwatch) {
+            view = new LinearLayout(PixelEditorActivity.this);
+            view.setOrientation(LinearLayout.VERTICAL);
+            view.setGravity(Gravity.CENTER);
+            view.setClickable(true);
+            view.setFocusable(true);
+            view.setContentDescription(text);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
+            lp.bottomMargin = dp(4);
+            view.setLayoutParams(lp);
+
+            icon = Theme.icon(PixelEditorActivity.this, iconRes, Theme.TEXT2, 22);
+            if (withSwatch) {
+                LinearLayout top = new LinearLayout(PixelEditorActivity.this);
+                top.setOrientation(LinearLayout.HORIZONTAL);
+                top.setGravity(Gravity.CENTER_VERTICAL);
+                top.addView(icon);
+                swatch = new View(PixelEditorActivity.this);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(dp(12), dp(12));
+                slp.leftMargin = dp(5);
+                swatch.setLayoutParams(slp);
+                top.addView(swatch);
+                view.addView(top);
+            } else {
+                swatch = null;
+                view.addView(icon);
+            }
+
+            label = new TextView(PixelEditorActivity.this);
+            label.setText(text);
+            label.setTextSize(11);
+            label.setGravity(Gravity.CENTER);
+            label.setSingleLine(true);
+            LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            llp.topMargin = dp(3);
+            view.addView(label, llp);
+
+            setOn(false);
+        }
+
+        void setOn(boolean on) {
+            view.setBackground(Theme.ripple(on ? Theme.PRIMARY : 0, 12, 0,
+                    PixelEditorActivity.this));
+            icon.setImageTintList(ColorStateList.valueOf(
+                    on ? Theme.PRIMARY_TEXT : Theme.TEXT2));
+            label.setTextColor(on ? Theme.PRIMARY_TEXT : Theme.TEXT2);
+        }
+
+        void setText(String text) {
+            label.setText(text);
+            view.setContentDescription(text);
+        }
+
+        /** 当前颜色小色块（仅「颜色」条目有）。 */
+        void setSwatch(int c) {
+            if (swatch == null) return;
+            swatch.setBackground(Theme.shape(c, 99, Theme.BORDER,
+                    PixelEditorActivity.this));
+        }
+    }
+
+    private ToolItem addTool(LinearLayout tools, int iconRes, String text,
+                             boolean withSwatch, View.OnClickListener click) {
+        ToolItem item = new ToolItem(iconRes, text, withSwatch);
+        item.view.setOnClickListener(click);
+        tools.addView(item.view);
+        return item;
     }
 
     private void updateToolButtons() {
-        if (toolBtn == null) return;
-        if (tool == 0) { toolBtn.setText("画笔"); toolBtn.setBackgroundColor(Theme.PRIMARY_DARK); }
-        else if (tool == 1) { toolBtn.setText("橡皮"); toolBtn.setBackgroundColor(Theme.PRIMARY_DARK); }
-        else if (tool == 2) { toolBtn.setText("油漆桶"); toolBtn.setBackgroundColor(Theme.PRIMARY_DARK); }
-        else if (tool == 3) { toolBtn.setText("吸管"); toolBtn.setBackgroundColor(Theme.PRIMARY_DARK); }
-        else { toolBtn.setText("画笔"); toolBtn.setBackgroundColor(Theme.PRIMARY_DARK); }
-    }
-
-    private TextView button(String text) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(13);
-        t.setTextColor(Color.WHITE);
-        t.setPadding(dp(10), dp(7), dp(10), dp(7));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.rightMargin = dp(4);
-        t.setLayoutParams(lp);
-        return t;
+        if (brushItem == null) return;
+        brushItem.setOn(tool == 0);
+        eraserItem.setOn(tool == 1);
+        fillItem.setOn(tool == 2);
+        pickerItem.setOn(tool == 3);
+        wandItem.setOn(tool == 5);
+        selItem.setOn(selOn);
     }
 
     /** 魔棒：选中与点击处同色连通的所有像素。 */
@@ -329,56 +394,33 @@ public class PixelEditorActivity extends Activity {
         selY = minY;
         selW = maxX - minX + 1;
         selH = maxY - minY + 1;
-        tool = 4; // 转到选区模式，可继续绘制
-        selBtn.setText("选区✓");
-        selBtn.setBackgroundColor(Theme.PRIMARY_DARK);
-        updateToolButtons();
+        // 留在魔棒模式：可以接着点别处重新选区；想画就点画笔，画笔只会在选区里画
     }
 
     /** 调色：亮度 / 对比度 / 饱和度。 */
     private void openAdjust() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(20), dp(8), dp(20), dp(8));
+        box.setPadding(dp(22), 0, dp(22), dp(4));
 
-        final android.widget.SeekBar bright = seek();
-        final android.widget.SeekBar contrast = seek();
-        final android.widget.SeekBar sat = seek();
-        box.addView(label("亮度"));
+        final SeekBar bright = Theme.seek(this, 200, 100);
+        final SeekBar contrast = Theme.seek(this, 200, 100);
+        final SeekBar sat = Theme.seek(this, 200, 100);
+        box.addView(Theme.label(this, "亮度"));
         box.addView(bright);
-        box.addView(label("对比度"));
+        box.addView(Theme.label(this, "对比度"));
         box.addView(contrast);
-        box.addView(label("饱和度"));
+        box.addView(Theme.label(this, "饱和度"));
         box.addView(sat);
 
-        new AlertDialog.Builder(this)
-                .setTitle("调色" + (selW > 0 ? "（应用选区）" : "（全图）"))
-                .setView(box)
-                .setPositiveButton("应用", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
+        Theme.customDialog(this, "调色" + (selW > 0 ? "（应用选区）" : "（全图）"), box,
+                "应用", new Theme.Action() {
+                    public void run() {
                         applyAdjust(bright.getProgress() - 100,
                                 contrast.getProgress() - 100,
                                 sat.getProgress() - 100);
                     }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private TextView label(String t) {
-        TextView v = new TextView(this);
-        v.setText(t);
-        v.setTextSize(12);
-        v.setTextColor(Color.parseColor("#9AA0A6"));
-        v.setPadding(0, dp(6), 0, 0);
-        return v;
-    }
-
-    private android.widget.SeekBar seek() {
-        android.widget.SeekBar b = new android.widget.SeekBar(this);
-        b.setMax(200);
-        b.setProgress(100);
-        return b;
+                });
     }
 
     private void applyAdjust(int bright, int contrast, int sat) {
@@ -427,16 +469,37 @@ public class PixelEditorActivity extends Activity {
         return v < 0 ? 0 : (v > 255 ? 255 : v);
     }
 
+    /** 「颜色」条目上的小色块：画笔当前颜色；橡皮状态下显示中性灰。 */
     private void updateColorBtn() {
-        String hex = String.format("#%08X", color);
-        colorBtn.setText(tool == 1 ? "橡皮" : "颜色");
-        colorBtn.setBackgroundColor(tool == 1 ? Color.parseColor("#37474F") : color);
-        colorBtn.setTextColor(contrastColor(tool == 1 ? 0xFF37474F : color));
+        if (colorItem == null) return;
+        colorItem.setSwatch(tool == 1 ? Theme.TEXT3 : color);
     }
 
     private int contrastColor(int c) {
         int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
         return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? Color.BLACK : Color.WHITE;
+    }
+
+    /** 点工具条目直接切换工具，不再弹列表。 */
+    private void setTool(int t) {
+        tool = t;
+        selOn = false;
+        updateToolButtons();
+        updateColorBtn();
+    }
+
+    /** 点「大小」循环切 1→2→3→4→6→8。 */
+    private void cycleSize() {
+        final int[] sizes = {1, 2, 3, 4, 6, 8};
+        int next = 1;
+        for (int i = 0; i < sizes.length; i++) {
+            if (sizes[i] == brushSize) {
+                next = sizes[(i + 1) % sizes.length];
+                break;
+            }
+        }
+        brushSize = next;
+        sizeItem.setText("大小 " + brushSize);
     }
 
     private void toggleSelectTool() {
@@ -447,91 +510,55 @@ public class PixelEditorActivity extends Activity {
             selH = 0;
             selMask = null;
             draggingSel = false;
-            selBtn.setText("选区");
-            selBtn.setBackgroundColor(0);
+            selOn = false;
         } else {
             tool = 4;
-            selBtn.setText("选区✓");
-            selBtn.setBackgroundColor(Theme.PRIMARY_DARK);
+            selOn = true;
         }
         updateToolButtons();
         canvas.invalidate();
     }
 
-    private void chooseTool() {
-        String[] names = {"画笔", "橡皮", "油漆桶", "吸管", "魔棒"};
-        new AlertDialog.Builder(this)
-                .setTitle("工具")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
-                        tool = which;
-                        selBtn.setText("选区");
-                        selBtn.setBackgroundColor(0);
-                        updateToolButtons();
-                        updateColorBtn();
-                    }
-                })
-                .show();
-    }
-
-    private void chooseSize(final TextView btn) {
-        final int[] sizes = {1, 2, 3, 4, 6, 8};
-        String[] names = {"1 像素", "2 像素", "3 像素", "4 像素", "6 像素", "8 像素"};
-        new AlertDialog.Builder(this)
-                .setTitle("画笔大小")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
-                        brushSize = sizes[which];
-                        btn.setText("大小 " + brushSize);
-                    }
-                })
-                .show();
-    }
-
     private void pickColor() {
-        final android.view.View picker = buildColorPicker();
-        new AlertDialog.Builder(this)
-                .setTitle("颜色")
-                .setView(picker)
-                .setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
-                        tool = 0;
-                        updateToolButtons();
-                        updateColorBtn();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .setNeutralButton("输入色值", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) { askHex(); }
-                })
-                .show();
+        final View picker = buildColorPicker();
+        Theme.customDialog(this, "颜色", picker, "确定", new Theme.Action() {
+            public void run() {
+                tool = 0;
+                updateToolButtons();
+                updateColorBtn();
+            }
+        });
     }
 
-    private android.view.View buildColorPicker() {
+    private View buildColorPicker() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(8), dp(16), dp(8));
+        box.setPadding(dp(22), 0, dp(22), dp(4));
 
-        final ColorWheel wheel = new ColorWheel();
-        wheel.setColor(color);
+        final ColorWheel w = new ColorWheel();
+        w.setColor(color);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(220));
-        box.addView(wheel, lp);
+        box.addView(w, lp);
 
-        final TextView preview = new TextView(this);
-        preview.setTextSize(12);
-        preview.setTextColor(Color.WHITE);
-        preview.setPadding(0, dp(8), 0, 0);
-        wheel.onChange = new Runnable() {
+        final TextView pv = new TextView(this);
+        pv.setTextSize(12);
+        pv.setGravity(Gravity.CENTER);
+        pv.setPadding(0, dp(8), 0, dp(8));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        plp.topMargin = dp(4);
+        box.addView(pv, plp);
+        wheel = w;
+        preview = pv;
+        w.onChange = new Runnable() {
             public void run() {
-                color = wheel.currentColor();
-                preview.setText(String.format("#%08X", color));
-                preview.setBackgroundColor(color);
+                color = w.currentColor();
+                showPreview(pv, color);
                 updateColorBtn();
             }
         };
-        wheel.onChange.run();
-        box.addView(preview);
+        w.onChange.run();
 
         // 常用色网格
         LinearLayout grid = new LinearLayout(this);
@@ -541,7 +568,7 @@ public class PixelEditorActivity extends Activity {
             for (int col = 0; col < 8; col++) {
                 final int c = PRESET[(row * 8 + col) % PRESET.length];
                 View sw = new View(this);
-                sw.setBackgroundColor(c);
+                sw.setBackground(Theme.ripple(c, 6, Theme.BORDER, this));
                 LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(
                         dp(24), dp(24));
                 sl.rightMargin = dp(2);
@@ -550,10 +577,9 @@ public class PixelEditorActivity extends Activity {
                 sw.setOnClickListener(new View.OnClickListener() {
                     public void onClick(View v) {
                         color = c;
-                        wheel.setColor(c);
+                        w.setColor(c);
                         updateColorBtn();
-                        preview.setText(String.format("#%08X", c));
-                        preview.setBackgroundColor(c);
+                        showPreview(pv, c);
                     }
                 });
                 line.addView(sw);
@@ -561,33 +587,56 @@ public class PixelEditorActivity extends Activity {
             grid.addView(line);
         }
         box.addView(grid);
+
+        // 输入色值：Theme.customDialog 只有「取消 / 确定」两个按钮，这里补一个入口
+        TextView hex = Theme.textButton(this, "输入色值", Theme.ACCENT);
+        hex.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { askHex(); }
+        });
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(6);
+        box.addView(hex, hlp);
         return box;
     }
 
+    /** 颜色对话框里的色值预览：色块底 + 对比色文字。 */
+    private void showPreview(TextView pv, int c) {
+        pv.setText(String.format("#%08X", c));
+        pv.setBackground(Theme.shape(c, 8, Theme.BORDER, this));
+        pv.setTextColor(contrastColor(c));
+    }
+
+    /** 输入色值确认后：把仍开着的颜色对话框同步到新颜色。 */
+    private void syncPicker() {
+        if (wheel == null) return;
+        wheel.setColor(color);
+        showPreview(preview, color);
+    }
+
     private void askHex() {
-        final EditText input = new EditText(this);
+        final EditText input = Theme.field(this, "RRGGBB 或 AARRGGBB");
         input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("RRGGBB 或 AARRGGBB");
         input.setText(String.format("%06X", color & 0xFFFFFF));
-        new AlertDialog.Builder(this)
-                .setTitle("颜色值")
-                .setView(input)
-                .setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
-                        String v = input.getText().toString().trim();
-                        if (v.startsWith("#")) v = v.substring(1);
-                        try {
-                            long val = Long.parseLong(v, 16);
-                            if (v.length() <= 6) color = 0xFF000000 | (int) val;
-                            else color = (int) val;
-                            tool = 0;
-                            toolBtn.setText("画笔");
-                            updateColorBtn();
-                        } catch (Throwable ignored) { }
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22), 0, dp(22), dp(4));
+        box.addView(input);
+        Theme.customDialog(this, "颜色值", box, "确定", new Theme.Action() {
+            public void run() {
+                String v = input.getText().toString().trim();
+                if (v.startsWith("#")) v = v.substring(1);
+                try {
+                    long val = Long.parseLong(v, 16);
+                    if (v.length() <= 6) color = 0xFF000000 | (int) val;
+                    else color = (int) val;
+                    tool = 0;
+                    updateToolButtons();
+                    updateColorBtn();
+                    syncPicker();
+                } catch (Throwable ignored) { }
+            }
+        });
     }
 
     private void pushUndo() {
@@ -627,8 +676,8 @@ public class PixelEditorActivity extends Activity {
     }
 
     private void updateUndoButtons() {
-        if (undoBtn != null) undoBtn.setAlpha(undo.isEmpty() ? 0.4f : 1f);
-        if (redoBtn != null) redoBtn.setAlpha(redo.isEmpty() ? 0.4f : 1f);
+        if (undoBtn != null) Theme.enabled(undoBtn, !undo.isEmpty());
+        if (redoBtn != null) Theme.enabled(redoBtn, !redo.isEmpty());
     }
 
     private void save() {
@@ -643,11 +692,7 @@ public class PixelEditorActivity extends Activity {
             setResult(RESULT_OK);
             finish();
         } catch (Throwable t) {
-            new AlertDialog.Builder(this)
-                    .setTitle("保存失败")
-                    .setMessage(String.valueOf(t.getMessage()))
-                    .setPositiveButton("好", null)
-                    .show();
+            Theme.messageDialog(this, "保存失败", String.valueOf(t.getMessage()));
         }
     }
 

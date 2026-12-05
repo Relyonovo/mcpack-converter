@@ -1,17 +1,10 @@
 package com.mcpack.converter;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.content.res.Configuration;
-import android.content.DialogInterface;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,7 +16,8 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -34,35 +28,44 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
 
     private static final int REQ_ZIP = 101;
     private static final int REQ_DIR = 102;
 
-    private TextView fileValue;
+    private Theme.Row fileRow;
     private TextView infoValue;
-    private TextView targetValue;
-    private TextView dirValue;
-    private TextView resultView;
-    private Button pickBtn;
-    private Button dirBtn;
-    private Button convertBtn;
+    private Theme.Row targetRow;
+    private Theme.Row skyRow;
+    private Theme.Row dirRow;
+    private final List<TextView> chips = new ArrayList<TextView>();
+    private final List<Integer> chipIdx = new ArrayList<Integer>();
+    private TextView convertBtn;
     private ProgressBar progress;
-    private LinearLayout root;
+    private TextView statusView;
+    /** 页首的状态行：没选包时是一句话，选了包之后是「源版本 → 目标版本」。 */
+    private TextView routeView;
+    private View step1, step2, step3;
+    private ScrollView scroll;
+    private LinearLayout resultCard;
+    private ImageView resultIcon;
+    private TextView resultTitle;
+    private TextView resultBody;
 
     private Uri zipUri;
     private String zipName;
     private int srcMajor = -1;
     private int srcMinor = 0;
     private int targetIndex = -1;
-    /** 常用目标版本（选择器置顶 + 快捷按钮）。 */
+    /** 常用目标版本（快捷标签）。 */
     private static final String[] POPULAR = {
             "1.8.9", "1.12.2", "1.16.5", "1.18.2", "1.20.1",
             "1.20.4", "1.21.1", "1.21.4", "1.21.8"
     };
     private int skyTarget = SkyBoxConverter.KEEP;
-    private TextView skyBtn;
     private Uri dirUri;
     private String dirLabel;
 
@@ -70,20 +73,11 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean busy = false;
 
-    private boolean dark;
-    private int cardColor;
-    private int accent;
-    private int subColor;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Logger.init(this);
         prefs = getSharedPreferences("mcpack", MODE_PRIVATE);
-        dark = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        accent = dark ? Color.parseColor("#7FD4A8") : Color.parseColor("#1F7A4D");
-        cardColor = dark ? Color.parseColor("#22262A") : Color.parseColor("#FFFFFF");
-        subColor = dark ? Color.parseColor("#9AA3AB") : Color.parseColor("#6B737A");
 
         buildUi();
         restoreState();
@@ -92,231 +86,198 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- UI
 
+    /**
+     * 首页结构：页首（标题 + 状态行 + 日志 / 关于）→ 三步卡片 → 缝合入口 → 结果卡；
+     * 主按钮吸底。
+     * 层级：主操作是吸底的「开始转换」；三步各自成组，组内间距 8–12、组间 16。
+     * 用到的规范值：字号 12/14/16/20/24；间距 4/8/12/16/24；圆角 20（卡）/ 14（行、按钮）/ 10（标签）。
+     */
     private void buildUi() {
-        ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Theme.BG);
+        LinearLayout page = Theme.page(this);
 
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(46), dp(20), dp(32));
-        scroll.addView(root, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        // 标题 + 右上角关于（RelativeLayout 对齐规则 + 固定高度，避免测量为 0）
-        android.widget.RelativeLayout header = new android.widget.RelativeLayout(this);
+        // 页首：标题 + 右上角日志、关于
+        LinearLayout hero = Theme.hero(this);
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("材质包转换器");
-        title.setTextSize(28);
+        title.setTextSize(24);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(Theme.TEXT);
-        title.setOnClickListener(new View.OnClickListener() {
+        head.addView(title, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView log = Theme.iconButton(this, R.drawable.ic_history, Theme.TEXT2);
+        log.setContentDescription("运行日志");
+        log.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, LogActivity.class));
+            }
+        });
+        head.addView(log);
+        ImageView about = Theme.iconButton(this, R.drawable.ic_info, Theme.TEXT2);
+        about.setContentDescription("关于");
+        about.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, AboutActivity.class));
             }
         });
-        android.widget.RelativeLayout.LayoutParams tlp =
-                new android.widget.RelativeLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_LEFT);
-        tlp.addRule(android.widget.RelativeLayout.CENTER_VERTICAL);
-        header.addView(title, tlp);
+        head.addView(about);
+        hero.addView(head);
 
-        android.widget.ImageView aboutBtn = new android.widget.ImageView(this);
-        aboutBtn.setImageDrawable(makeInfoIcon(dp(24)));
-        aboutBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, AboutActivity.class));
-            }
-        });
-        android.widget.RelativeLayout.LayoutParams alp =
-                new android.widget.RelativeLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        alp.addRule(android.widget.RelativeLayout.ALIGN_PARENT_RIGHT);
-        alp.addRule(android.widget.RelativeLayout.CENTER_VERTICAL);
-        header.addView(aboutBtn, alp);
+        routeView = new TextView(this);
+        routeView.setTextSize(14);
+        routeView.setTextColor(Theme.TEXT2);
+        routeView.setSingleLine(true);
+        routeView.setEllipsize(TextUtils.TruncateAt.END);
+        routeView.setPadding(0, dp(4), 0, 0);
+        hero.addView(routeView);
+        page.addView(hero);
 
-        root.addView(header, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
+        scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(16), 0, dp(16), dp(24));
+        scroll.addView(root, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        page.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        TextView sub = new TextView(this);
-        sub.setText("Minecraft 资源包跨版本转换");
-        sub.setTextSize(13);
-        sub.setTextColor(Theme.TEXT2);
-        sub.setPadding(0, dp(6), 0, dp(4));
-        root.addView(sub);
-
-        // 卡片 1：选择材质包
-        LinearLayout c1 = card("① 选择材质包");
-        pickBtn = button("选择 ZIP 文件", true);
-        pickBtn.setOnClickListener(new View.OnClickListener() {
+        // 01 材质包
+        LinearLayout c1 = Theme.card(this);
+        step1 = Theme.stepTitle(this, 1, "材质包");
+        c1.addView(step1);
+        fileRow = Theme.row(this, R.drawable.ic_archive, "未选择材质包", "点击选择 ZIP 文件", true);
+        fileRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickZip(); }
         });
-        c1.addView(pickBtn);
-        fileValue = valueLine("未选择");
-        c1.addView(fileValue);
-        infoValue = valueLine("");
+        c1.addView(fileRow.view);
+        infoValue = Theme.note(this, "");
+        infoValue.setVisibility(View.GONE);
         c1.addView(infoValue);
         root.addView(c1);
 
-        // 卡片 2：目标版本
-        LinearLayout c2 = card("② 目标版本");
-        targetValue = new TextView(this);
-        targetValue.setTextSize(18);
-        targetValue.setTextColor(Theme.TEXT);
-        targetValue.setPadding(0, dp(6), 0, dp(6));
-        targetValue.setOnClickListener(new View.OnClickListener() {
+        // 02 目标版本
+        LinearLayout c2 = Theme.card(this);
+        step2 = Theme.stepTitle(this, 2, "目标版本");
+        c2.addView(step2);
+        targetRow = Theme.row(this, 0, "点击选择版本", "", true).big();
+        targetRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseTarget(); }
         });
-        targetValue.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
-        targetValue.setPadding(dp(14), dp(12), dp(14), dp(12));
-        c2.addView(targetValue);
-        // 常用版本快捷按钮
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout chips = new LinearLayout(this);
-        chips.setOrientation(LinearLayout.HORIZONTAL);
-        chips.setPadding(0, dp(8), 0, 0);
-        for (String v : POPULAR) {
-            final int idx = findVersion(v);
-            TextView chip = new TextView(this);
-            chip.setText(v);
-            chip.setTextSize(12);
-            chip.setTextColor(Theme.TEXT);
-            chip.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
-            chip.setPadding(dp(10), dp(6), dp(10), dp(6));
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            clp.rightMargin = dp(6);
-            chip.setLayoutParams(clp);
-            chip.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v2) {
-                    if (idx >= 0) {
-                        targetIndex = idx;
-                        updateTargetText();
-                    }
-                }
-            });
-            chips.addView(chip);
-        }
-        hs.addView(chips);
-        c2.addView(hs);
-
-        c2.addView(valueLine("天空格式"));
-        skyBtn = new TextView(this);
-        skyBtn.setTextSize(16);
-        skyBtn.setTextColor(Theme.TEXT);
-        skyBtn.setPadding(dp(14), dp(10), dp(14), dp(10));
-        skyBtn.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
-        skyBtn.setOnClickListener(new View.OnClickListener() {
+        c2.addView(targetRow.view);
+        c2.addView(buildChips());
+        skyRow = Theme.row(this, R.drawable.ic_cloud, "天空格式", "", true);
+        Theme.margin(skyRow.view, 0, 12, 0, 0);
+        skyRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseSky(); }
         });
-        c2.addView(skyBtn);
+        c2.addView(skyRow.view);
         root.addView(c2);
 
-        // 卡片 3：导出文件夹
-        LinearLayout c3 = card("③ 导出文件夹");
-        dirBtn = button("选择文件夹", false);
-        dirBtn.setOnClickListener(new View.OnClickListener() {
+        // 03 导出文件夹
+        LinearLayout c3 = Theme.card(this);
+        step3 = Theme.stepTitle(this, 3, "导出文件夹");
+        c3.addView(step3);
+        dirRow = Theme.row(this, R.drawable.ic_folder, "未选择文件夹", "点击选择文件夹", true);
+        dirRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickDir(); }
         });
-        c3.addView(dirBtn);
-        dirValue = valueLine("未选择");
-        c3.addView(dirValue);
+        c3.addView(dirRow.view);
         root.addView(c3);
 
-        // 转换按钮
-        convertBtn = button("开始转换", true);
-        convertBtn.setTextSize(17);
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
-        btnLp.topMargin = dp(20);
-        convertBtn.setLayoutParams(btnLp);
-        convertBtn.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startConvert(); }
-        });
-        root.addView(convertBtn);
-
-        Button mergeEntry = button("缝合材质包", false);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
-        mlp.topMargin = dp(10);
-        mergeEntry.setLayoutParams(mlp);
-        mergeEntry.setOnClickListener(new View.OnClickListener() {
+        // 缝合入口
+        LinearLayout more = Theme.card(this);
+        more.setPadding(dp(8), dp(8), dp(8), dp(8));
+        Theme.Row merge = Theme.row(this, R.drawable.ic_layers,
+                "缝合材质包", "把多个资源包按分类拼成一个", true).plain();
+        merge.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, MergeActivity.class));
             }
         });
-        root.addView(mergeEntry);
+        more.addView(merge.view);
+        root.addView(more);
 
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
+        // 结果卡：转换结束后出现在内容末尾，并滚到可见处
+        resultCard = Theme.card(this);
+        resultCard.setVisibility(View.GONE);
+        LinearLayout resultHead = new LinearLayout(this);
+        resultHead.setOrientation(LinearLayout.HORIZONTAL);
+        resultHead.setGravity(Gravity.CENTER_VERTICAL);
+        resultIcon = Theme.icon(this, R.drawable.ic_check, Theme.OK, 20);
+        LinearLayout.LayoutParams rilp = (LinearLayout.LayoutParams) resultIcon.getLayoutParams();
+        rilp.rightMargin = dp(8);
+        resultHead.addView(resultIcon);
+        resultTitle = new TextView(this);
+        resultTitle.setTextSize(16);
+        resultTitle.setTypeface(null, Typeface.BOLD);
+        resultHead.addView(resultTitle);
+        resultCard.addView(resultHead);
+        resultBody = Theme.note(this, "");
+        resultCard.addView(resultBody);
+        root.addView(resultCard);
+
+        // 吸底：进度说明 + 进度条 + 主按钮
+        LinearLayout bar = Theme.bottomBar(this);
+        statusView = new TextView(this);
+        statusView.setTextSize(12);
+        statusView.setTextColor(Theme.TEXT2);
+        statusView.setSingleLine(true);
+        statusView.setEllipsize(TextUtils.TruncateAt.END);
+        statusView.setVisibility(View.GONE);
+        bar.addView(statusView);
+        Theme.margin(statusView, 0, 0, 0, 8);
+        progress = Theme.progress(this);
         progress.setVisibility(View.GONE);
-        LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
-        prLp.topMargin = dp(14);
-        progress.setLayoutParams(prLp);
-        root.addView(progress);
+        bar.addView(progress);
+        Theme.margin(progress, 0, 0, 0, 12);
+        convertBtn = Theme.primaryButton(this, "开始转换");
+        convertBtn.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
+        convertBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startConvert(); }
+        });
+        bar.addView(convertBtn);
+        page.addView(bar);
 
-        resultView = new TextView(this);
-        resultView.setTextSize(13);
-        resultView.setTextColor(Theme.TEXT2);
-        resultView.setPadding(0, dp(12), 0, 0);
-        root.addView(resultView);
+        setContentView(page);
 
-        setContentView(scroll);
+        Theme.enter(c1, 0);
+        Theme.enter(c2, 1);
+        Theme.enter(c3, 2);
+        Theme.enter(more, 3);
     }
 
-    private LinearLayout card(String title) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(16), dp(18), dp(18));
-        box.setBackground(Theme.shape(Theme.CARD, 16, Theme.BORDER, this));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(18);
-        box.setLayoutParams(lp);
-
-        TextView t = new TextView(this);
-        t.setText(title);
-        t.setTextSize(15);
-        t.setTextColor(Theme.PRIMARY);
-        t.setTypeface(null, Typeface.BOLD);
-        t.setPadding(0, 0, 0, dp(12));
-        box.addView(t);
-        return box;
-    }
-
-    private Button button(String text, boolean filled) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(15);
-        b.setAllCaps(false);
-        b.setPadding(dp(16), dp(10), dp(16), dp(10));
-        if (filled) {
-            b.setBackground(Theme.shape(Theme.PRIMARY, 12, 0, this));
-            b.setTextColor(Theme.PRIMARY_TEXT);
-        } else {
-            b.setBackground(Theme.shape(Theme.CARD3, 12, Theme.BORDER, this));
-            b.setTextColor(Theme.TEXT);
+    /** 常用版本快捷标签。 */
+    private View buildChips() {
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(10), 0, dp(2));
+        for (String v : POPULAR) {
+            final int idx = findVersion(v);
+            if (idx < 0) continue;
+            TextView chip = Theme.chip(this, v, false);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.rightMargin = dp(8);
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v2) {
+                    targetIndex = idx;
+                    prefs.edit().putInt("target", idx).apply();
+                    updateTargetText();
+                }
+            });
+            chips.add(chip);
+            chipIdx.add(idx);
+            row.addView(chip);
         }
-        return b;
-    }
-
-    private TextView valueLine(String text) {
-        TextView tv = new TextView(this);
-        tv.setText(text);
-        tv.setTextSize(14);
-        tv.setTextColor(Theme.TEXT2);
-        tv.setPadding(0, dp(10), 0, 0);
-        return tv;
-    }
-
-    private GradientDrawable boxBg(int color, int radiusDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(radiusDp));
-        return g;
+        hs.addView(row);
+        return hs;
     }
 
     private int dp(int v) {
@@ -332,7 +293,7 @@ public class MainActivity extends Activity {
         if (savedDir != null) {
             dirUri = Uri.parse(savedDir);
             dirLabel = savedLabel;
-            dirValue.setText("当前: " + (dirLabel == null ? "已选文件夹" : dirLabel));
+            dirRow.set(dirLabel == null ? "已选文件夹" : dirLabel, "点击更改文件夹");
         }
         int ti = prefs.getInt("target", -1);
         if (ti >= 0 && ti < Versions.IDS.length) targetIndex = ti;
@@ -349,11 +310,21 @@ public class MainActivity extends Activity {
 
     private void updateTargetText() {
         if (targetIndex < 0) {
-            targetValue.setText("点击选择版本");
-            return;
+            targetRow.set("点击选择版本", "");
+        } else {
+            targetRow.set(Versions.IDS[targetIndex], "格式 " + Versions.formatText(targetIndex));
         }
-        targetValue.setText(Versions.IDS[targetIndex] + "    (格式 "
-                + Versions.formatText(targetIndex) + ")");
+        for (int i = 0; i < chips.size(); i++) {
+            boolean on = chipIdx.get(i) == targetIndex;
+            TextView chip = chips.get(i);
+            chip.setBackground(Theme.chipBg(this, on));
+            chip.setTextColor(on ? Theme.PRIMARY_TEXT : Theme.TEXT);
+        }
+    }
+
+    private void updateSkyText() {
+        skyRow.set("天空格式", SkyBoxConverter.NAMES[skyTarget]
+                + (skyTarget == SkyBoxConverter.KEEP ? "" : "（六面天空盒）"));
     }
 
     // ------------------------------------------------------------ pickers
@@ -374,45 +345,13 @@ public class MainActivity extends Activity {
     }
 
     private void chooseSky() {
-        new AlertDialog.Builder(this)
-                .setTitle("天空格式")
-                .setItems(SkyBoxConverter.NAMES, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
+        Theme.listDialog(this, "天空格式", SkyBoxConverter.NAMES, skyTarget,
+                new Theme.Pick() {
+                    public void onPick(int which) {
                         skyTarget = which;
                         updateSkyText();
                     }
-                })
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void updateSkyText() {
-        if (skyBtn == null) return;
-        skyBtn.setText(SkyBoxConverter.NAMES[skyTarget]
-                + (skyTarget == SkyBoxConverter.KEEP ? "" : "（六面天空盒）"));
-    }
-
-    /** 画一个圆形信息图标（灰色圆环 + i）。 */
-    private android.graphics.drawable.Drawable makeInfoIcon(int size) {
-        android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(
-                size, size, android.graphics.Bitmap.Config.ARGB_8888);
-        android.graphics.Canvas c = new android.graphics.Canvas(bmp);
-        android.graphics.Paint p = new android.graphics.Paint(
-                android.graphics.Paint.ANTI_ALIAS_FLAG);
-        float cx = size / 2f;
-        float cy = size / 2f;
-        float r = size * 0.42f;
-        p.setStyle(android.graphics.Paint.Style.STROKE);
-        p.setStrokeWidth(size * 0.085f);
-        p.setColor(0xFFB0B8BF);
-        c.drawCircle(cx, cy, r, p);
-        p.setStyle(android.graphics.Paint.Style.FILL);
-        float w = size * 0.10f;
-        // i 的点
-        c.drawRect(cx - w, cy - r * 0.55f, cx + w, cy - r * 0.30f, p);
-        // i 的竖线
-        c.drawRect(cx - w, cy - r * 0.10f, cx + w, cy + r * 0.62f, p);
-        return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+                });
     }
 
     /** 按版本名找索引，找不到返回 -1。 */
@@ -428,17 +367,13 @@ public class MainActivity extends Activity {
         for (int i = 0; i < items.length; i++) {
             items[i] = Versions.IDS[i] + "  ·  格式 " + Versions.formatText(i);
         }
-        new AlertDialog.Builder(this)
-                .setTitle("选择目标版本")
-                .setItems(items, new android.content.DialogInterface.OnClickListener() {
-                    public void onClick(android.content.DialogInterface d, int which) {
-                        targetIndex = which;
-                        prefs.edit().putInt("target", which).apply();
-                        updateTargetText();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+        Theme.listDialog(this, "选择目标版本", items, targetIndex, new Theme.Pick() {
+            public void onPick(int which) {
+                targetIndex = which;
+                prefs.edit().putInt("target", which).apply();
+                updateTargetText();
+            }
+        });
     }
 
     @Override
@@ -449,7 +384,7 @@ public class MainActivity extends Activity {
         if (req == REQ_ZIP && uri != null) {
             zipUri = uri;
             zipName = queryName(uri);
-            fileValue.setText(zipName);
+            fileRow.set(zipName, "点击更换文件");
             readMeta(uri);
         } else if (req == REQ_DIR && uri != null) {
             dirUri = uri;
@@ -460,7 +395,7 @@ public class MainActivity extends Activity {
             dirLabel = treeLabel(uri);
             prefs.edit().putString("dir", uri.toString())
                     .putString("dirLabel", dirLabel).apply();
-            dirValue.setText("当前: " + dirLabel);
+            dirRow.set(dirLabel, "点击更改文件夹");
         }
     }
 
@@ -507,6 +442,7 @@ public class MainActivity extends Activity {
     }
     private void readMeta(Uri uri) {
         infoValue.setText("正在读取…");
+        infoValue.setVisibility(View.VISIBLE);
         new Thread(new Runnable() {
             public void run() {
                 final String[] msg = new String[1];
@@ -558,11 +494,12 @@ public class MainActivity extends Activity {
         }
 
         busy = true;
-        convertBtn.setEnabled(false);
+        Theme.enabled(convertBtn, false);
         convertBtn.setText("转换中…");
         progress.setVisibility(View.VISIBLE);
         progress.setProgress(0);
-        resultView.setText("");
+        resultCard.setVisibility(View.GONE);
+        statusView.setVisibility(View.GONE);
 
         final int ti = targetIndex;
         final String name = zipName;
@@ -596,7 +533,8 @@ public class MainActivity extends Activity {
                                     ui.post(new Runnable() {
                                         public void run() {
                                             progress.setProgress(pct);
-                                            resultView.setText(label);
+                                            statusView.setText(label);
+                                            statusView.setVisibility(View.VISIBLE);
                                         }
                                     });
                                 }
@@ -625,16 +563,21 @@ public class MainActivity extends Activity {
                 ui.post(new Runnable() {
                     public void run() {
                         busy = false;
-                        convertBtn.setEnabled(true);
+                        Theme.enabled(convertBtn, true);
                         convertBtn.setText("开始转换");
                         progress.setVisibility(View.GONE);
-                        resultView.setText(sb.toString());
-                        if (fok) {
-                            toast("已导出: " + out);
-                            resultView.setTextColor(Theme.PRIMARY);
-                        } else {
-                            resultView.setTextColor(Color.parseColor("#D9534F"));
-                        }
+                        statusView.setVisibility(View.GONE);
+                        resultTitle.setText(fok ? "转换完成" : "转换失败");
+                        resultBody.setText(sb.toString());
+                        resultBody.setTextColor(fok ? Theme.TEXT2 : Theme.DANGER);
+                        resultIcon.setColorFilter(fok ? Theme.OK : Theme.DANGER);
+                        resultCard.setVisibility(View.VISIBLE);
+                        resultCard.post(new Runnable() {
+                            public void run() {
+                                scroll.smoothScrollTo(0, resultCard.getBottom() + dp(24));
+                            }
+                        });
+                        if (fok) toast("已导出: " + out);
                     }
                 });
             }

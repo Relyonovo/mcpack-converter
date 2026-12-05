@@ -1,20 +1,12 @@
 package com.mcpack.converter;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.Dialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -29,8 +21,8 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -89,16 +81,18 @@ public class MergeActivity extends Activity {
     private TextView benchSummary;
     private EditText titleInput;
     private EditText descInput;
-    private TextView versionBtn;
+    private Theme.Row versionRow;
     private static final String[] POPULAR = {
             "1.8.9", "1.12.2", "1.16.5", "1.18.2", "1.20.1",
             "1.20.4", "1.21.1", "1.21.4", "1.21.8"
     };
-    private TextView dirValue;
+    private final List<TextView> chips = new ArrayList<TextView>();
+    private final List<Integer> chipIdx = new ArrayList<Integer>();
+    private Theme.Row dirRow;
     private ImageView coverView;
     private ProgressBar progress;
     private TextView resultView;
-    private Button mergeBtn;
+    private TextView mergeBtn;
 
     private EditText searchInput;
     private String query = "";
@@ -107,21 +101,11 @@ public class MergeActivity extends Activity {
     private SharedPreferences prefs;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    private boolean dark;
-    private int cardColor;
-    private int accent;
-    private int subColor;
-
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Logger.init(this);
         prefs = getSharedPreferences("mcpack", MODE_PRIVATE);
-        dark = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        accent = Theme.PRIMARY;
-        cardColor = Theme.CARD;
-        subColor = dark ? Color.parseColor("#9AA3AB") : Color.parseColor("#6B737A");
 
         targetIndex = defaultTargetIndex();
         buildUi();
@@ -135,42 +119,23 @@ public class MergeActivity extends Activity {
     // ------------------------------------------------------------- UI
 
     private void buildUi() {
+        LinearLayout page = Theme.page(this);
+        page.addView(Theme.topBar(this, "材质包缝合"));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Theme.BG);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(46), dp(18), dp(28));
+        root.setPadding(dp(16), 0, dp(16), dp(24));
         scroll.addView(root, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        page.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        TextView title = new TextView(this);
-        title.setText("材质包缝合");
-        title.setTextSize(25);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setTextColor(accent);
-        root.addView(title);
+        root.addView(Theme.note(this, "在树里挑内容放进合成台，再从底包补全"));
 
-        TextView sub = new TextView(this);
-        sub.setText("在树里挑内容放进合成台，再从底包补全");
-        sub.setTextSize(13);
-        sub.setTextColor(subColor);
-        sub.setPadding(0, dp(4), 0, dp(4));
-        root.addView(sub);
-
-        TextView searchLabel = new TextView(this);
-        searchLabel.setText("🔍 搜索（中文名 / 英文 ID 都行）");
-        searchLabel.setTextSize(13);
-        searchLabel.setTextColor(subColor);
-        searchLabel.setPadding(0, dp(10), 0, dp(4));
-        root.addView(searchLabel);
-        searchInput = new EditText(this);
-        searchInput.setHint("中文 / 英文 / 拼音首字母 都行：如 zsj=钻石剑");
-        searchInput.setTextSize(15);
+        searchInput = Theme.field(this, "中文 / 英文 / 拼音首字母 都行：如 zsj=钻石剑");
         searchInput.setSingleLine(true);
-        searchInput.setPadding(dp(12), dp(8), dp(12), dp(8));
-        searchInput.setBackground(boxBg(dark ? Color.parseColor("#2C3136")
-                : Color.parseColor("#EEF2F0"), 10));
         searchInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             public void onTextChanged(CharSequence s, int a, int b, int c) { }
@@ -180,26 +145,27 @@ public class MergeActivity extends Activity {
             }
         });
         root.addView(searchInput);
+        Theme.margin(searchInput, 0, 4, 0, 0);
 
         // ① 包列表
-        LinearLayout c1 = card("① 材质包（点名字浏览，设底包做基础）");
+        LinearLayout c1 = Theme.card(this);
+        c1.addView(Theme.stepTitle(this, 1, "材质包"));
+        c1.addView(Theme.note(this, "点名字浏览，设底包做基础"));
         packList = new LinearLayout(this);
         packList.setOrientation(LinearLayout.VERTICAL);
         c1.addView(packList);
-        Button add = button("＋ 添加材质包", false);
+        TextView add = Theme.secondaryButton(this, "＋ 添加材质包");
         add.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickPacks(); }
         });
         c1.addView(add);
+        Theme.margin(add, 0, 8, 0, 0);
         root.addView(c1);
 
         // ② 树状浏览器
-        LinearLayout c2 = card("② 资源树");
-        browseValue = new TextView(this);
-        browseValue.setText("先添加材质包");
-        browseValue.setTextSize(14);
-        browseValue.setTextColor(subColor);
-        browseValue.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout c2 = Theme.card(this);
+        c2.addView(Theme.stepTitle(this, 2, "资源树"));
+        browseValue = Theme.note(this, "先添加材质包");
         c2.addView(browseValue);
         treeBox = new LinearLayout(this);
         treeBox.setOrientation(LinearLayout.VERTICAL);
@@ -207,16 +173,14 @@ public class MergeActivity extends Activity {
         root.addView(c2);
 
         // ③ 合成台
-        LinearLayout c3 = card("③ 合成台");
-        benchSummary = new TextView(this);
-        benchSummary.setTextSize(13);
-        benchSummary.setTextColor(subColor);
-        benchSummary.setPadding(0, dp(4), 0, dp(4));
+        LinearLayout c3 = Theme.card(this);
+        c3.addView(Theme.stepTitle(this, 3, "合成台"));
+        benchSummary = Theme.note(this, "");
         c3.addView(benchSummary);
         benchBox = new LinearLayout(this);
         benchBox.setOrientation(LinearLayout.VERTICAL);
         c3.addView(benchBox);
-        Button clear = button("清空合成台", false);
+        TextView clear = Theme.secondaryButton(this, "清空合成台");
         clear.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 bench.clear();
@@ -225,52 +189,41 @@ public class MergeActivity extends Activity {
             }
         });
         c3.addView(clear);
+        Theme.margin(clear, 0, 8, 0, 0);
         root.addView(c3);
 
         // ④ 输出设置
-        LinearLayout c4 = card("④ 输出设置");
-        c4.addView(label("名称（zip 文件名）"));
-        titleInput = new EditText(this);
+        LinearLayout c4 = Theme.card(this);
+        c4.addView(Theme.stepTitle(this, 4, "输出设置"));
+        c4.addView(Theme.label(this, "名称（zip 文件名）"));
+        titleInput = Theme.field(this, "材质包名称");
         titleInput.setSingleLine(true);
-        titleInput.setTextSize(15);
-        titleInput.setHint("材质包名称");
         c4.addView(titleInput);
 
-        c4.addView(label("描述"));
-        descInput = new EditText(this);
+        c4.addView(Theme.label(this, "描述"));
+        descInput = Theme.field(this, "材质包描述");
         descInput.setSingleLine(false);
-        descInput.setTextSize(15);
-        descInput.setHint("材质包描述");
         c4.addView(descInput);
 
-        c4.addView(label("版本"));
-        versionBtn = new TextView(this);
-        versionBtn.setTextSize(16);
-        versionBtn.setTextColor(Theme.TEXT);
-        versionBtn.setPadding(dp(14), dp(10), dp(14), dp(10));
-        versionBtn.setBackground(boxBg(Theme.CARD3, 10));
-        versionBtn.setOnClickListener(new View.OnClickListener() {
+        c4.addView(Theme.label(this, "版本"));
+        versionRow = Theme.row(this, 0, "点击选择版本", "", true).big();
+        versionRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { chooseVersion(); }
         });
-        c4.addView(versionBtn);
+        c4.addView(versionRow.view);
 
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout chips = new LinearLayout(this);
-        chips.setOrientation(LinearLayout.HORIZONTAL);
-        chips.setPadding(0, dp(8), 0, 0);
+        LinearLayout chipRow = new LinearLayout(this);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        chipRow.setPadding(0, dp(10), 0, dp(2));
         for (String v : POPULAR) {
             final int idx = findVersion(v);
-            TextView chip = new TextView(this);
-            chip.setText(v);
-            chip.setTextSize(12);
-            chip.setTextColor(Theme.TEXT);
-            chip.setBackground(Theme.shape(Theme.CARD3, 8, Theme.BORDER, this));
-            chip.setPadding(dp(10), dp(6), dp(10), dp(6));
+            TextView chip = Theme.chip(this, v, false);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-            clp.rightMargin = dp(6);
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.rightMargin = dp(8);
             chip.setLayoutParams(clp);
             chip.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v2) {
@@ -280,19 +233,22 @@ public class MergeActivity extends Activity {
                     }
                 }
             });
-            chips.addView(chip);
+            chips.add(chip);
+            chipIdx.add(idx);
+            chipRow.addView(chip);
         }
-        hs.addView(chips);
+        hs.addView(chipRow);
         c4.addView(hs);
 
-        c4.addView(label("封面（pack.png，可不选）"));
+        c4.addView(Theme.label(this, "封面（pack.png，可不选）"));
         coverView = new ImageView(this);
         coverView.setVisibility(View.GONE);
         LinearLayout.LayoutParams cvLp = new LinearLayout.LayoutParams(dp(96), dp(96));
         cvLp.topMargin = dp(8);
+        cvLp.bottomMargin = dp(8);
         coverView.setLayoutParams(cvLp);
         c4.addView(coverView);
-        Button pickCover = button("选择封面图片", false);
+        TextView pickCover = Theme.secondaryButton(this, "选择封面图片");
         pickCover.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickCover(); }
         });
@@ -300,110 +256,44 @@ public class MergeActivity extends Activity {
         root.addView(c4);
 
         // ⑤ 导出目录
-        LinearLayout c5 = card("⑤ 导出文件夹");
-        Button dirBtn = button("选择文件夹", false);
-        dirBtn.setOnClickListener(new View.OnClickListener() {
+        LinearLayout c5 = Theme.card(this);
+        c5.addView(Theme.stepTitle(this, 5, "导出文件夹"));
+        dirRow = Theme.row(this, R.drawable.ic_folder, "未选择文件夹", "点击更改文件夹", true);
+        dirRow.view.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { pickDir(); }
         });
-        c5.addView(dirBtn);
-        dirValue = new TextView(this);
-        dirValue.setTextSize(14);
-        dirValue.setTextColor(subColor);
-        dirValue.setPadding(0, dp(8), 0, 0);
-        c5.addView(dirValue);
+        c5.addView(dirRow.view);
         root.addView(c5);
 
-        mergeBtn = button("开始缝合", true);
-        mergeBtn.setTextSize(17);
+        mergeBtn = Theme.primaryButton(this, "开始缝合");
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
-        btnLp.topMargin = dp(20);
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(52));
+        btnLp.topMargin = dp(18);
         mergeBtn.setLayoutParams(btnLp);
         mergeBtn.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startMerge(); }
         });
         root.addView(mergeBtn);
 
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
+        progress = Theme.progress(this);
+        progress.setIndeterminateTintList(ColorStateList.valueOf(Theme.ACCENT));
         progress.setVisibility(View.GONE);
         root.addView(progress);
+        Theme.margin(progress, 0, 14, 0, 0);
 
-        resultView = new TextView(this);
+        resultView = Theme.note(this, "");
         resultView.setTextSize(13);
-        resultView.setTextColor(subColor);
-        resultView.setPadding(0, dp(12), 0, 0);
         root.addView(resultView);
 
-        setContentView(scroll);
+        setContentView(page);
     }
 
-    private LinearLayout card(String title) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(16), dp(14), dp(16), dp(16));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(cardColor);
-        bg.setCornerRadius(dp(16));
-        box.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(14);
-        box.setLayoutParams(lp);
-        TextView t = new TextView(this);
-        t.setText(title);
-        t.setTextSize(13);
-        t.setTextColor(accent);
-        t.setTypeface(null, Typeface.BOLD);
-        box.addView(t);
-        return box;
-    }
-
-    private TextView label(String s) {
-        TextView tv = new TextView(this);
-        tv.setText(s);
-        tv.setTextSize(13);
-        tv.setTextColor(subColor);
-        tv.setPadding(0, dp(12), 0, dp(2));
-        return tv;
-    }
-
-    private Button button(String text, boolean filled) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(15);
-        b.setAllCaps(false);
-        if (filled) {
-            b.setBackgroundTintList(ColorStateList.valueOf(accent));
-            b.setTextColor(dark ? Color.parseColor("#0E1612") : Color.WHITE);
-        } else {
-            b.setBackgroundTintList(ColorStateList.valueOf(
-                    Theme.CARD3));
-            b.setTextColor(Theme.TEXT);
-        }
+    /** 行内小图标按钮。 */
+    private ImageView iconBtn(int iconRes, int tint, String desc, View.OnClickListener l) {
+        ImageView b = Theme.iconButton(this, iconRes, tint);
+        b.setContentDescription(desc);
+        b.setOnClickListener(l);
         return b;
-    }
-
-    private Button tinyButton(String text) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(12);
-        b.setAllCaps(false);
-        b.setMinWidth(dp(40));
-        b.setMinimumWidth(dp(40));
-        b.setMinimumHeight(dp(32));
-        b.setPadding(dp(6), 0, dp(6), 0);
-        b.setBackgroundTintList(ColorStateList.valueOf(
-                Theme.CARD3));
-        b.setTextColor(Theme.TEXT);
-        return b;
-    }
-
-    private GradientDrawable boxBg(int color, int radiusDp) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(radiusDp));
-        return g;
     }
 
     private int dp(int v) {
@@ -416,54 +306,43 @@ public class MergeActivity extends Activity {
     private void refreshPacks() {
         packList.removeAllViews();
         if (packs.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText("还没有材质包");
-            empty.setTextSize(14);
-            empty.setTextColor(subColor);
-            empty.setPadding(0, dp(6), 0, dp(6));
-            packList.addView(empty);
+            packList.addView(Theme.note(this, "还没有材质包"));
             return;
         }
         for (int i = 0; i < packs.size(); i++) {
             final int idx = i;
             PackEntry p = packs.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(6), 0, dp(6));
-
-            String tag = idx == baseIdx ? "底包 " : "";
-            TextView name = new TextView(this);
-            name.setText(tag + p.name);
-            name.setTextSize(15);
-            name.setTextColor(idx == baseIdx ? accent : (Theme.TEXT));
-            name.setTypeface(idx == baseIdx ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            name.setOnClickListener(new View.OnClickListener() {
+            boolean base = idx == baseIdx;
+            String info = p.info == null ? "读取中…" : p.info.summary();
+            String ver = p.info == null ? "读取中…"
+                    : (p.info.major >= 0 ? Versions.describe(p.info.major, p.info.minor) : info);
+            Theme.Row row = Theme.row(this, R.drawable.ic_archive, p.name,
+                    base ? "底包 · " + ver : info, true);
+            row.view.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { browse(idx); }
             });
-            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            row.addView(name, nlp);
 
-            if (idx != baseIdx) {
-                Button setBase = tinyButton("设为底包");
-                setBase.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { setBase(idx); }
-                });
-                row.addView(setBase);
+            if (base) {
+                TextView chip = Theme.chip(this, "底包", true);
+                chip.setClickable(false);
+                chip.setFocusable(false);
+                row.view.addView(chip);
+                Theme.margin(chip, 6, 0, 0, 0);
+            } else {
+                row.view.addView(iconBtn(R.drawable.ic_layers, Theme.TEXT2, "设为底包",
+                        new View.OnClickListener() {
+                            public void onClick(View v) { setBase(idx); }
+                        }));
             }
-            Button del = tinyButton("×");
-            del.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { removePack(idx); }
-            });
-            row.addView(del);
-            packList.addView(row);
-
-            TextView info = new TextView(this);
-            info.setText(p.info == null ? "读取中…" : p.info.summary());
-            info.setTextSize(12);
-            info.setTextColor(subColor);
-            packList.addView(info);
+            row.view.addView(iconBtn(R.drawable.ic_delete, Theme.TEXT2, "移除",
+                    new View.OnClickListener() {
+                        public void onClick(View v) { removePack(idx); }
+                    }));
+            // 箭头挪到行内按钮后面
+            row.view.removeView(row.arrow);
+            row.view.addView(row.arrow);
+            packList.addView(row.view);
+            Theme.margin(row.view, 0, 0, 0, 6);
         }
     }
 
@@ -521,11 +400,7 @@ public class MergeActivity extends Activity {
         }
         if (treeRoots == null) treeRoots = PackTree.build(p.info.files);
         if (p.info.files.isEmpty()) {
-            TextView empty = new TextView(this);
-            empty.setText("这个包里没有可分类的文件");
-            empty.setTextSize(13);
-            empty.setTextColor(subColor);
-            treeBox.addView(empty);
+            treeBox.addView(Theme.note(this, "这个包里没有可分类的文件"));
             return;
         }
         if (!query.isEmpty()) {
@@ -533,12 +408,8 @@ public class MergeActivity extends Activity {
             for (PackTree.Node n : treeRoots) found += countMatches(n);
             browseValue.setText("搜索「" + query + "」：找到 " + found + " 项");
             if (found == 0) {
-                TextView empty = new TextView(this);
-                empty.setText("没找到。可以少输几个字，或换个叫法（准心/准星、石头/stone 都认）");
-                empty.setTextSize(13);
-                empty.setTextColor(subColor);
-                empty.setPadding(0, dp(8), 0, dp(8));
-                treeBox.addView(empty);
+                treeBox.addView(Theme.note(this,
+                        "没找到。可以少输几个字，或换个叫法（准心/准星、石头/stone 都认）"));
                 return;
             }
         }
@@ -561,7 +432,23 @@ public class MergeActivity extends Activity {
 
         boolean leaf = node.filePath != null;
         boolean expandable = !leaf && !node.children.isEmpty();
-        String arrow = leaf ? "" : (node.children.isEmpty() ? "" : (node.expanded ? "▾ " : "▸ "));
+        View.OnClickListener toggle = null;
+        if (expandable) {
+            toggle = new View.OnClickListener() {
+                public void onClick(View v) {
+                    node.expanded = !node.expanded;
+                    refreshTree();
+                }
+            };
+        }
+
+        ImageView kind = Theme.icon(this,
+                leaf ? R.drawable.ic_description
+                        : (node.expanded ? R.drawable.ic_folder_open : R.drawable.ic_folder),
+                leaf ? Theme.TEXT3 : Theme.ACCENT, 18);
+        ((LinearLayout.LayoutParams) kind.getLayoutParams()).rightMargin = dp(6);
+        if (toggle != null) kind.setOnClickListener(toggle);
+        row.addView(kind);
 
         ImageView thumb = new ImageView(this);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(28), dp(28));
@@ -575,33 +462,34 @@ public class MergeActivity extends Activity {
         if (node.zhName != null && !node.zhName.equals(node.name)) {
             show = node.zhName;
         }
-        String count = leaf ? "" : "  (" + node.files.size() + ")";
-        name.setText(arrow + show + count);
-        if (node.level == 0 && node.files.isEmpty()) {
-            name.setTextColor(subColor);
-        }
-        name.setTextSize(node.level == 0 ? 15 : 13);
-        name.setTextColor(node.level == 0
-                ? (Theme.TEXT)
-                : subColor);
-        name.setTypeface(node.level == 0 ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        if (expandable) {
-            name.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    node.expanded = !node.expanded;
-                    refreshTree();
-                }
-            });
-        }
+        name.setText(show);
+        name.setTextSize(14);
+        name.setTextColor(Theme.TEXT);
+        if (toggle != null) name.setOnClickListener(toggle);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         row.addView(name, nlp);
 
-        Button add = tinyButton("＋");
-        add.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { addToBench(packIdx, node); }
-        });
-        row.addView(add);
+        if (!leaf) {
+            TextView count = new TextView(this);
+            count.setText("(" + node.files.size() + ")");
+            count.setTextSize(12);
+            count.setTextColor(Theme.TEXT3);
+            count.setPadding(dp(6), 0, 0, 0);
+            row.addView(count);
+        }
+
+        row.addView(iconBtn(R.drawable.ic_add, Theme.ACCENT, "放进合成台",
+                new View.OnClickListener() {
+                    public void onClick(View v) { addToBench(packIdx, node); }
+                }));
+        // 叶子（一张贴图）整行可点看预览，和点缩略图同一个动作
+        if (leaf && node.filePath != null) {
+            final String entry = node.files.isEmpty() ? node.filePath : node.files.get(0);
+            row.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { showPreview(packIdx, entry); }
+            });
+        }
         parent.addView(row);
 
         boolean selfMatched = filtering && selfMatch(node);
@@ -740,8 +628,13 @@ public class MergeActivity extends Activity {
                 final Bitmap bmp = decodePreview(p.file, full);
                 ui.post(new Runnable() {
                     public void run() {
-                        if (bmp == null) toast("这张图预览不了");
-                        else showPreviewDialog(bmp, entry, packIdx);
+                        if (bmp == null) {
+                            Logger.e("预览", "解码失败: " + entry);
+                            toast("这张图预览不了");
+                        } else {
+                            Logger.i("预览", entry + " " + bmp.getWidth() + "×" + bmp.getHeight());
+                            showPreviewDialog(bmp, entry, packIdx);
+                        }
                     }
                 });
             }
@@ -837,56 +730,53 @@ public class MergeActivity extends Activity {
         }
     }
 
+    /** 贴图预览：全屏查看，点图片或返回键关闭。 */
     private void showPreviewDialog(Bitmap bmp, String entry, final int packIdx) {
-        final Dialog d = new Dialog(this);
+        final android.app.Dialog d = new android.app.Dialog(this);
         d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        box.setBackgroundColor(Color.parseColor("#F0000000"));
+        box.setBackgroundColor(0xF00B0F12);
 
         ImageView iv = new ImageView(this);
-        iv.setAdjustViewBounds(true);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setImageBitmap(bmp);
-        LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        box.addView(iv, ivLp);
-
-        TextView tip = new TextView(this);
-        String file = entry.substring(entry.lastIndexOf('/') + 1);
-        tip.setText(file + "\n点击图片关闭");
-        tip.setTextColor(Color.WHITE);
-        tip.setTextSize(13);
-        tip.setGravity(Gravity.CENTER);
-        tip.setPadding(0, dp(10), 0, dp(16));
-        box.addView(tip);
-
+        box.addView(iv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         iv.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { d.dismiss(); }
         });
-        TextView editBtn = new TextView(this);
-        editBtn.setText("编辑这张贴图");
-        editBtn.setTextSize(15);
-        editBtn.setTextColor(Color.WHITE);
-        editBtn.setGravity(Gravity.CENTER);
-        editBtn.setPadding(dp(18), dp(10), dp(18), dp(10));
-        editBtn.setBackgroundColor(Theme.PRIMARY);
-        editBtn.setOnClickListener(new View.OnClickListener() {
+
+        String file = entry.substring(entry.lastIndexOf('/') + 1);
+        TextView tip = new TextView(this);
+        tip.setText(file + "\n点图片关闭");
+        tip.setTextSize(13);
+        tip.setTextColor(Theme.TEXT2);
+        tip.setGravity(Gravity.CENTER);
+        tip.setPadding(dp(16), dp(12), dp(16), dp(12));
+        box.addView(tip);
+
+        TextView edit = Theme.primaryButton(this, "编辑这张贴图");
+        edit.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 d.dismiss();
                 editTexture(packIdx, entry);
             }
         });
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.bottomMargin = dp(24);
-        box.addView(editBtn, btnLp);
-        d.setContentView(box);
-        if (d.getWindow() != null) {
-            d.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT);
-            d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(50));
+        elp.leftMargin = dp(16);
+        elp.rightMargin = dp(16);
+        elp.bottomMargin = dp(24);
+        box.addView(edit, elp);
+
+        d.setContentView(box, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
         d.show();
         if (d.getWindow() != null) {
@@ -950,26 +840,16 @@ public class MergeActivity extends Activity {
         for (int i = 0; i < bench.size(); i++) {
             final int idx = i;
             PackMerger.Sel s = bench.get(i);
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(3), 0, dp(3));
-            TextView name = new TextView(this);
-            name.setText(s.label + "  (" + s.files.size() + ")");
-            name.setOnClickListener(new View.OnClickListener() {
+            Theme.Row row = Theme.row(this, 0, s.label + "  (" + s.files.size() + ")", "", false);
+            row.view.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { showSelDetail(idx); }
             });
-            name.setTextSize(13);
-            name.setTextColor(Theme.TEXT);
-            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            row.addView(name, nlp);
-            Button del = tinyButton("×");
-            del.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) { removeSel(idx); }
-            });
-            row.addView(del);
-            benchBox.addView(row);
+            row.view.addView(iconBtn(R.drawable.ic_close, Theme.TEXT2, "移除",
+                    new View.OnClickListener() {
+                        public void onClick(View v) { removeSel(idx); }
+                    }));
+            benchBox.addView(row.view);
+            Theme.margin(row.view, 0, 0, 0, 6);
         }
     }
 
@@ -982,11 +862,10 @@ public class MergeActivity extends Activity {
             int cut = f.lastIndexOf('/');
             items[i] = cut < 0 ? f : f.substring(cut + 1);
         }
-        new AlertDialog.Builder(this)
-                .setTitle(s.label + "  ·  " + s.files.size() + " 个文件")
-                .setItems(items, null)
-                .setNegativeButton("关闭", null)
-                .show();
+        Theme.listDialog(this, s.label + "  ·  " + s.files.size() + " 个文件", items, -1,
+                new Theme.Pick() {
+                    public void onPick(int which) { }
+                });
     }
 
     private void removeSel(int idx) {
@@ -1043,18 +922,19 @@ public class MergeActivity extends Activity {
             items.add(Versions.IDS[i] + "    " + Versions.formatText(i));
             ids.add(i);
         }
-        new AlertDialog.Builder(this)
-                .setTitle("选择目标版本")
-                .setItems(items.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
+        int sel = -1;
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.get(i) == targetIndex) { sel = i; break; }
+        }
+        Theme.listDialog(this, "选择目标版本", items.toArray(new String[0]), sel,
+                new Theme.Pick() {
+                    public void onPick(int which) {
                         int idx = ids.get(which);
                         if (idx < 0) return;
                         targetIndex = idx;
                         updateVersionText();
                     }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+                });
     }
 
     private int defaultTargetIndex() {
@@ -1065,8 +945,17 @@ public class MergeActivity extends Activity {
     }
 
     private void updateVersionText() {
-        if (targetIndex < 0) { versionBtn.setText("点击选择版本"); return; }
-        versionBtn.setText(Versions.IDS[targetIndex] + "    (格式 " + Versions.formatText(targetIndex) + ")");
+        if (targetIndex < 0) {
+            versionRow.set("点击选择版本", "");
+        } else {
+            versionRow.set(Versions.IDS[targetIndex], "格式 " + Versions.formatText(targetIndex));
+        }
+        for (int i = 0; i < chips.size(); i++) {
+            boolean on = chipIdx.get(i) == targetIndex;
+            TextView chip = chips.get(i);
+            chip.setBackground(Theme.chipBg(this, on));
+            chip.setTextColor(on ? Theme.PRIMARY_TEXT : Theme.TEXT);
+        }
     }
 
     private void restoreDir() {
@@ -1075,7 +964,7 @@ public class MergeActivity extends Activity {
         if (d != null) {
             dirUri = Uri.parse(d);
             dirLabel = l;
-            dirValue.setText("当前: " + (l == null ? "已选文件夹" : l));
+            dirRow.set(l == null ? "已选文件夹" : l, "点击更改文件夹");
         }
     }
 
@@ -1127,7 +1016,7 @@ public class MergeActivity extends Activity {
             } catch (Exception ignored) { }
             dirLabel = treeLabel(dirUri);
             prefs.edit().putString("dir", dirUri.toString()).putString("dirLabel", dirLabel).apply();
-            dirValue.setText("当前: " + dirLabel);
+            dirRow.set(dirLabel, "点击更改文件夹");
         } else if (req == REQ_COVER && data.getData() != null) {
             loadCover(data.getData());
         }
@@ -1251,7 +1140,7 @@ public class MergeActivity extends Activity {
         if (title.isEmpty()) title = "缝合包";
 
         busy = true;
-        mergeBtn.setEnabled(false);
+        Theme.enabled(mergeBtn, false);
         mergeBtn.setText("缝合中…");
         progress.setVisibility(View.VISIBLE);
         progress.setProgress(0);
@@ -1319,11 +1208,11 @@ public class MergeActivity extends Activity {
                 ui.post(new Runnable() {
                     public void run() {
                         busy = false;
-                        mergeBtn.setEnabled(true);
+                        Theme.enabled(mergeBtn, true);
                         mergeBtn.setText("开始缝合");
                         progress.setVisibility(View.GONE);
                         resultView.setText(sb.toString());
-                        resultView.setTextColor(fok ? accent : Color.parseColor("#D9534F"));
+                        resultView.setTextColor(fok ? Theme.OK : Theme.DANGER);
                     }
                 });
             }
